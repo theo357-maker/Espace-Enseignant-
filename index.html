@@ -1,0 +1,3760 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Espace Enseignant - CS la Colombe</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<!-- PWA Meta Tags -->
+  <meta name="application-name" content="TheoVêt">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="TheoVêt">
+  <meta name="description" content="Solution complète de gestion de commerce de vêtements">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="msapplication-TileColor" content="#3498db">
+  <meta name="msapplication-tap-highlight" content="no">
+  <meta name="theme-color" content="#3498db">
+
+  <!-- Apple Touch Icons -->
+  <link rel="apple-touch-icon" href="icon-192x192.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192x192.png">
+  <link rel="apple-touch-icon" sizes="72x72" href="icon-72x72.png">
+  <link rel="apple-touch-icon" sizes="167x167" href="icons/icon-167x167.png">
+
+  <!-- Manifest -->
+  <link rel="manifest" href="manifest.json">
+
+  <!-- Styles et Bibliothèques -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
+    <style>
+        :root {
+            --primary: #3498db; --secondary: #2c3e50; --success: #27ae60;
+            --danger: #e74c3c; --warning: #f39c12; --info: #1abc9c;
+            --light: #ecf0f1; --dark: #34495e;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f5f6fa; }
+        .hidden { display: none !important; }
+
+        /* --- Styles Communs --- */
+        .login-overlay { 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            background: rgba(0,0,0,0.7); 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            z-index: 2000; 
+        }
+        .login-card { 
+            background: white; 
+            padding: 3rem; 
+            border-radius: 10px; 
+            width: 90%; 
+            max-width: 400px; 
+            text-align: center; 
+        }
+        .app-container { display: flex; min-height: 100vh; }
+        .sidebar { width: 250px; background: white; box-shadow: 2px 0 10px rgba(0,0,0,0.08); flex-shrink: 0; }
+        .nav-menu { list-style: none; padding: 1rem 0; margin: 0; }
+        .nav-menu li a { display: flex; align-items: center; gap: 12px; padding: 14px 20px; color: var(--dark); text-decoration: none; font-weight: 500; }
+        .nav-menu li a.active, .nav-menu li a:hover { background: #eaf5fc; color: var(--primary); }
+        .main-content { flex: 1; display: flex; flex-direction: column; }
+        .app-header { background: white; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; }
+        .content-area { padding: 2rem; }
+        .page { display: none; }
+        .page.active { display: block; }
+        .btn { padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-weight: 500; color: white; }
+        .btn-primary { background: var(--primary); }
+        .btn-success { background: var(--success); }
+        .btn-danger { background: var(--danger); }
+        .btn-warning { background: var(--warning); }
+        .btn-info { background: var(--info); }
+        .btn-secondary { background: var(--secondary); }
+        .form-control { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; }
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 500; }
+        .card { background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 1.5rem; }
+        .profile-card { display: flex; align-items: center; gap: 1.5rem; }
+        .profile-avatar { 
+            width: 80px; 
+            height: 80px; 
+            border-radius: 50%; 
+            background: var(--primary); 
+            color: white; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-size: 2rem; 
+            overflow: hidden;
+        }
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .teacher-photo-header {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--primary);
+        }
+        .photo-placeholder-header {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; }
+        .stat-card { text-align: center; }
+        .stat-card h3 { font-size: 1rem; color: #555; margin-bottom: 0.5rem; }
+        .stat-card span { font-size: 2rem; font-weight: bold; color: var(--dark); }
+        .alert { padding: 1rem; border-radius: 5px; margin-bottom: 1rem; }
+        .alert-success { background: #d4edda; color: #155724; }
+        .alert-error { background: #f8d7da; color: #721c24; }
+        .alert-info { background: #d1ecf1; color: #0c5460; }
+        .tabs { display: flex; border-bottom: 1px solid #ddd; margin-bottom: 1.5rem; }
+        .tab { padding: 10px 20px; cursor: pointer; border-bottom: 2px solid transparent; }
+        .tab.active { border-bottom: 2px solid var(--primary); color: var(--primary); font-weight: 500; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .table-container { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background-color: #f8f9fa; font-weight: 600; }
+        tr:hover { background-color: #f8f9fa; }
+        .classes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; }
+        .class-card { background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-left: 4px solid var(--primary); }
+        .grade-red { background-color: #ffebee; color: #c62828; font-weight: bold; }
+        .grade-green { background-color: #e8f5e8; color: #2e7d32; font-weight: bold; }
+        .grade-input { width: 80px; padding: 5px; border: 1px solid #ddd; border-radius: 4px; text-align: center; }
+        .action-buttons { display: flex; gap: 0.5rem; }
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); display: flex; justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: white; padding: 2rem; border-radius: 10px; width: 90%; max-width: 800px; max-height: 90vh; overflow-y: auto; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+        .close-modal { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #666; }
+        .export-options { display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+        .loading { text-align: center; padding: 2rem; color: #666; }
+        .student-photo { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+        .photo-placeholder { width: 40px; height: 40px; border-radius: 50%; background: #eee; display: flex; align-items: center; justify-content: center; color: #999; }
+        .attendance-actions { display: flex; gap: 0.5rem; }
+        .attendance-status { display: inline-block; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: bold; }
+        .present { background-color: #e8f5e8; color: #2e7d32; }
+        .absent { background-color: #ffebee; color: #c62828; }
+        .late { background-color: #fff3e0; color: #ef6c00; }
+        .homework-card { border-left: 4px solid var(--info); margin-bottom: 1rem; }
+        .homework-actions { display: flex; gap: 0.5rem; margin-top: 1rem; }
+        .submission-card { border-left: 4px solid var(--warning); margin-top: 1rem; }
+        .grade-badge { display: inline-block; padding: 4px 8px; border-radius: 4px; font-weight: bold; }
+        .schedule-table { width: 100%; }
+        .schedule-table th { background-color: var(--primary); color: white; }
+        .schedule-table td { text-align: center; padding: 10px; }
+        .schedule-table .current-time { background-color: #e3f2fd; }
+        .file-upload { border: 2px dashed #ddd; padding: 2rem; text-align: center; border-radius: 8px; margin-bottom: 1rem; }
+        .file-upload.active { border-color: var(--primary); background-color: #eaf5fc; }
+        .file-preview { max-width: 200px; max-height: 200px; margin-top: 1rem; }
+        .timetable-day { margin-bottom: 2rem; }
+        .timetable-day h4 { background-color: var(--primary); color: white; padding: 0.5rem 1rem; border-radius: 4px; margin-bottom: 0.5rem; }
+        .timetable-session { display: flex; justify-content: space-between; padding: 0.5rem; border-bottom: 1px solid #eee; }
+        .timetable-session.current { background-color: #e3f2fd; }
+        .grades-table input { width: 80px; }
+        .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+        
+        /* --- Styles pour la proclamation --- */
+        .proclamation-table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+        .proclamation-table th, .proclamation-table td { border: 1px solid #ddd; padding: 8px; text-align: center; }
+        .proclamation-table th { background-color: #f8f9fa; font-weight: bold; }
+        .proclamation-table .sub-header { background-color: #e9ecef; }
+        .grade-pass { background-color: #d4edda; color: #155724; }
+        .grade-fail { background-color: #f8d7da; color: #721c24; }
+        .teacher-section { margin-bottom: 2rem; border: 1px solid #ddd; padding: 1rem; border-radius: 5px; }
+        .teacher-section h4 { margin-bottom: 1rem; color: var(--primary); }
+    </style>
+</head>
+<body>
+    <!-- Écran de connexion -->
+    <div id="login-overlay" class="login-overlay">
+        <div class="login-card">
+            <h3>Espace Enseignant</h3>
+            <div class="tabs" style="margin-top: 1.5rem;">
+                <div class="tab active" data-tab="login">Connexion</div>
+                <div class="tab" data-tab="register">Activer mon compte</div>
+            </div>
+            
+            <!-- Formulaire de connexion -->
+            <div id="login-tab" class="tab-content active">
+                <form id="login-form" style="margin-top: 1.5rem;">
+                    <div class="form-group">
+                        <input type="text" class="form-control" id="login-matricule" placeholder="Matricule Enseignant" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="password" class="form-control" id="login-password" placeholder="Mot de passe" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Connexion</button>
+                </form>
+            </div>
+            
+            <!-- Formulaire d'activation de compte -->
+            <div id="register-tab" class="tab-content">
+                <form id="register-form" style="margin-top: 1.5rem;">
+                    <div class="form-group">
+                        <input type="text" class="form-control" id="register-matricule" placeholder="Matricule Enseignant" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="email" class="form-control" id="register-email" placeholder="Email personnel" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="password" class="form-control" id="register-password" placeholder="Nouveau mot de passe" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="password" class="form-control" id="register-confirm-password" placeholder="Confirmer le mot de passe" required>
+                    </div>
+                    <button type="submit" class="btn btn-success" style="width: 100%;">Activer mon compte</button>
+                </form>
+            </div>
+            
+            <div id="login-alert" class="alert hidden" style="margin-top: 1rem;"></div>
+        </div>
+    </div>
+
+    <!-- Contenu de l'application -->
+    <div id="app-root" class="app-container hidden">
+        <nav class="sidebar">
+            <div style="padding: 1.5rem; text-align: center; border-bottom: 1px solid #eee;">
+                <i class="fas fa-chalkboard-teacher" style="font-size: 2rem; color: var(--primary);"></i>
+                <h3 style="margin-top: 0.5rem;">Espace Enseignant</h3>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#" class="active" data-page="dashboard"><i class="fas fa-tachometer-alt fa-fw"></i> Tableau de bord</a></li>
+                <li><a href="#" data-page="classes"><i class="fas fa-door-open fa-fw"></i> Mes Classes</a></li>
+                <li><a href="#" data-page="students"><i class="fas fa-users fa-fw"></i> Mes Élèves</a></li>
+                <li><a href="#" data-page="grades"><i class="fas fa-edit fa-fw"></i> Gestion des Notes</a></li>
+                <li><a href="#" data-page="attendance"><i class="fas fa-clipboard-check fa-fw"></i> Présences</a></li>
+                <li><a href="#" data-page="homework"><i class="fas fa-book fa-fw"></i> Devoirs</a></li>
+                <li id="proclamation-nav-item" class="hidden"><a href="#" data-page="proclamation"><i class="fas fa-chart-bar fa-fw"></i> Proclamation</a></li>
+                <li><a href="#" data-page="schedule"><i class="fas fa-calendar-alt fa-fw"></i> Mon Emploi du Temps</a></li>
+                <li><a href="#" data-page="profile"><i class="fas fa-user fa-fw"></i> Mon Profil</a></li>
+            </ul>
+        </nav>
+        <div class="main-content">
+            <header class="app-header">
+                <h2 id="page-title">Tableau de bord</h2>
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <!-- Photo de profil dans l'en-tête -->
+                    <div id="teacher-photo-header">
+                        <!-- La photo sera chargée dynamiquement -->
+                    </div>
+                    <span id="teacher-name-header"></span>
+                    <button id="logout-btn" class="btn btn-danger">Déconnexion</button>
+                </div>
+            </header>
+            <main class="content-area">
+                <div id="global-alert" class="alert hidden"></div>
+
+                <!-- Page: Tableau de bord -->
+                <div id="dashboard-page" class="page active">
+                    <div class="loading" id="dashboard-loading">
+                        <i class="fas fa-spinner fa-spin"></i> Chargement des données...
+                    </div>
+                    <div id="dashboard-content" class="hidden">
+                        <div class="card profile-card">
+                            <!-- Photo de profil dans le tableau de bord -->
+                            <div class="profile-avatar" id="teacher-profile-avatar">
+                                <i class="fas fa-user-tie"></i>
+                            </div>
+                            <div>
+                                <h3 id="teacher-fullname" style="font-size: 1.5rem;"></h3>
+                                <p id="teacher-subjects" style="color: #555;"></p>
+                                <p id="teacher-matricule" style="color: #777; font-size: 0.9rem;"></p>
+                            </div>
+                        </div>
+                        <div class="stats-grid">
+                            <div class="card stat-card"><h3>Classes assignées</h3><span id="classes-count">-</span></div>
+                            <div class="card stat-card"><h3>Élèves total</h3><span id="students-count">-</span></div>
+                            <div class="card stat-card"><h3>Notes à saisir</h3><span id="pending-grades">-</span></div>
+                            <div class="card stat-card"><h3>Devoirs en attente</h3><span id="pending-homework">-</span></div>
+                        </div>
+                        
+                        <div class="card">
+                            <h3>Mes Classes</h3>
+                            <div id="next-classes-container" class="classes-grid"></div>
+                        </div>
+                        
+                        <div class="card">
+                            <h3>Prochain Cours</h3>
+                            <div id="next-class-info">
+                                <p id="next-class-details">Aucun cours prévu aujourd'hui</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Page: Mes Classes -->
+                <div id="classes-page" class="page">
+                    <div class="loading" id="classes-loading">
+                        <i class="fas fa-spinner fa-spin"></i> Chargement des classes...
+                    </div>
+                    <div id="classes-content" class="hidden">
+                        <div class="card">
+                            <h3>Mes Classes Assignées</h3>
+                            <div id="classes-container" class="classes-grid"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Page: Mes Élèves -->
+                <div id="students-page" class="page">
+                    <div class="loading" id="students-loading">
+                        <i class="fas fa-spinner fa-spin"></i> Chargement des élèves...
+                    </div>
+                    <div id="students-content" class="hidden">
+                        <div class="card">
+                            <div class="form-row" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                                <h3>Liste de Mes Élèves</h3>
+                                <div class="export-options">
+                                    <select id="students-class-filter" class="form-control" style="min-width: 200px;">
+                                        <option value="">Toutes les classes</option>
+                                    </select>
+                                    <button id="export-students-btn" class="btn btn-info">
+                                        <i class="fas fa-file-excel"></i> Exporter Excel
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="students-container"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Page: Gestion des Notes -->
+                <div id="grades-page" class="page">
+                    <div class="loading" id="grades-loading">
+                        <i class="fas fa-spinner fa-spin"></i> Chargement des données...
+                    </div>
+                    <div id="grades-content" class="hidden">
+                        <div class="tabs">
+                            <div class="tab active" data-tab="direct-entry">Saisie Directe</div>
+                            <div class="tab" data-tab="excel-import">Import Excel</div>
+                        </div>
+                        
+                        <!-- Onglet Saisie Directe -->
+                        <div id="direct-entry-tab" class="tab-content active">
+                            <div class="card">
+                                <h3>Saisie Directe des Notes</h3>
+                                <div class="form-row" style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+                                    <div class="form-group" style="flex: 1;">
+                                        <label>Sélectionner une classe</label>
+                                        <select id="direct-class-select" class="form-control">
+                                            <option value="">-- Choisir une classe --</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group" style="flex: 1;">
+                                        <label>Matière</label>
+                                        <select id="direct-subject" class="form-control">
+                                            <option value="">-- Choisir une matière --</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group" style="flex: 1;">
+                                        <label>Type d'évaluation</label>
+                                        <select id="direct-grade-type" class="form-control">
+                                            <option value="devoir">Devoir</option>
+                                            <option value="composition">Composition</option>
+                                            <option value="interrogation">Interrogation</option>
+                                            <option value="projet">Projet</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-row" style="display: flex; gap: 1rem;">
+                                    <div class="form-group" style="flex: 1;">
+                                        <label>Point maximum</label>
+                                        <input type="number" id="direct-max-points" class="form-control" value="20" min="1">
+                                    </div>
+                                    <div class="form-group" style="flex: 2;">
+                                        <label>Description de l'évaluation</label>
+                                        <input type="text" id="direct-evaluation-description" class="form-control" placeholder="Ex: Devoir sur les fonctions">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Date de l'évaluation</label>
+                                    <input type="date" id="direct-evaluation-date" class="form-control">
+                                </div>
+                                
+                                <div id="direct-grades-container" class="table-container" style="margin-top: 1.5rem;"></div>
+                                
+                                <div style="margin-top: 1.5rem; display: flex; gap: 1rem;">
+                                    <button id="add-to-table-btn" class="btn btn-primary">
+                                        <i class="fas fa-table"></i> Ajouter au Tableau
+                                    </button>
+                                    <button id="clear-form-btn" class="btn btn-warning">
+                                        <i class="fas fa-broom"></i> Effacer le Formulaire
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Nouveau tableau persistant -->
+                            <div class="card">
+                                <h3>Tableau des Notes Saisies</h3>
+                                <div class="table-container">
+                                    <table id="persistent-grades-table">
+                                        <thead>
+                                            <tr>
+                                                <th>N°</th>
+                                                <th>Nom Complet</th>
+                                                <th>Matricule</th>
+                                                <th>Matière</th>
+                                                <th>Type d'évaluation</th>
+                                                <th>Points maximum</th>
+                                                <th>Points obtenus</th>
+                                                <th>Date</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="persistent-grades-body">
+                                            <!-- Les notes seront ajoutées ici dynamiquement -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                                
+                                <div style="margin-top: 1.5rem; display: flex; gap: 1rem; flex-wrap: wrap;">
+                                    <button id="publish-to-students-btn" class="btn btn-success">
+                                        <i class="fas fa-share"></i> Publier aux Élèves
+                                    </button>
+                                    <button id="publish-to-tutors-btn" class="btn btn-info">
+                                        <i class="fas fa-user-tie"></i> Publier aux Titulaires
+                                    </button>
+                                    <button id="clear-table-btn" class="btn btn-danger">
+                                        <i class="fas fa-trash"></i> Supprimer le Tableau
+                                    </button>
+                                    <button id="save-table-btn" class="btn btn-warning">
+                                        <i class="fas fa-save"></i> Sauvegarder le Tableau
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Onglet Import Excel -->
+                        <div id="excel-import-tab" class="tab-content">
+                            <div class="card">
+                                <h3>Importation via Excel</h3>
+                                
+                                <!-- Section Export Excel -->
+                                <div class="card" style="background: #f8f9fa;">
+                                    <h4>Exporter la liste des élèves pour saisie des notes</h4>
+                                    <div class="form-row" style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+                                        <div class="form-group" style="flex: 1;">
+                                            <label>Sélectionner une classe</label>
+                                            <select id="export-class-select" class="form-control">
+                                                <option value="">-- Choisir une classe --</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group" style="flex: 1;">
+                                            <label>Matière</label>
+                                            <select id="export-subject" class="form-control">
+                                                <option value="">-- Choisir une matière --</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group" style="flex: 1;">
+                                            <label>Type d'évaluation</label>
+                                            <select id="export-grade-type" class="form-control">
+                                                <option value="devoir">Devoir</option>
+                                                <option value="composition">Composition</option>
+                                                <option value="interrogation">Interrogation</option>
+                                                <option value="projet">Projet</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="form-row" style="display: flex; gap: 1rem;">
+                                        <div class="form-group" style="flex: 1;">
+                                            <label>Point maximum</label>
+                                            <input type="number" id="max-points" class="form-control" value="20" min="1">
+                                        </div>
+                                        <div class="form-group" style="flex: 2;">
+                                            <label>Description de l'évaluation</label>
+                                            <input type="text" id="evaluation-description" class="form-control" placeholder="Ex: Devoir sur les fonctions">
+                                        </div>
+                                    </div>
+                                    <button id="export-excel-btn" class="btn btn-success">
+                                        <i class="fas fa-file-excel"></i> Exporter vers Excel
+                                    </button>
+                                </div>
+
+                                <!-- Section Import et Partage -->
+                                <div class="card">
+                                    <h4>Importer et Partager les Notes</h4>
+                                    <div class="form-group">
+                                        <label>Importer le fichier Excel rempli</label>
+                                        <input type="file" id="import-excel-file" class="form-control" accept=".xlsx, .xls">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Date de l'évaluation</label>
+                                        <input type="date" id="evaluation-date" class="form-control">
+                                    </div>
+                                    <button id="import-grades-btn" class="btn btn-primary" style="margin-right: 1rem;">
+                                        <i class="fas fa-upload"></i> Importer les Notes
+                                    </button>
+                                    <button id="share-grades-btn" class="btn btn-success">
+                                        <i class="fas fa-share"></i> Partager avec les Élèves
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section Notes Existantes -->
+                        <div class="card">
+                            <h4>Notes déjà partagées</h4>
+                            <div id="existing-grades-container"></div>
+                        </div>
+
+                        <!-- Section Notes publiées pour les titulaires -->
+                        <div class="card" id="published-grades-section" style="display: none;">
+                            <h4>Notes publiées pour les titulaires</h4>
+                            <div id="published-grades-container"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Page: Présences -->
+                <div id="attendance-page" class="page">
+                    <div class="loading" id="attendance-loading">
+                        <i class="fas fa-spinner fa-spin"></i> Chargement des données...
+                    </div>
+                    <div id="attendance-content" class="hidden">
+                        <div class="card">
+                            <h3>Gestion des Présences</h3>
+                            <div class="form-row" style="display: flex; gap: 1rem; margin-bottom: 1.5rem;">
+                                <div class="form-group" style="flex: 1;">
+                                    <label>Sélectionner une classe</label>
+                                    <select id="attendance-class-select" class="form-control">
+                                        <option value="">-- Choisir une classe --</option>
+                                    </select>
+                                </div>
+                                <div class="form-group" style="flex: 1;">
+                                    <label>Date</label>
+                                    <input type="date" id="attendance-date" class="form-control" value="">
+                                </div>
+                            </div>
+                            <div id="attendance-container"></div>
+                            <div style="margin-top: 1.5rem;">
+                                <button id="save-attendance-btn" class="btn btn-primary">
+                                    <i class="fas fa-save"></i> Enregistrer les Présences
+                                </button>
+                                <button id="publish-attendance-btn" class="btn btn-success">
+                                    <i class="fas fa-share"></i> Publier les Présences
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <h3>Historique des Présences</h3>
+                            <div id="attendance-history-container"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Page: Devoirs -->
+                <div id="homework-page" class="page">
+                    <div class="loading" id="homework-loading">
+                        <i class="fas fa-spinner fa-spin"></i> Chargement des données...
+                    </div>
+                    <div id="homework-content" class="hidden">
+                        <div class="card">
+                            <h3>Gestion des Devoirs</h3>
+                            
+                            <!-- Formulaire d'ajout de devoir -->
+                            <div class="card" style="background: #f8f9fa;">
+                                <h4>Créer un nouveau devoir</h4>
+                                <form id="homework-form">
+                                    <div class="form-row" style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+                                        <div class="form-group" style="flex: 1;">
+                                            <label>Classe</label>
+                                            <select id="homework-class" class="form-control" required>
+                                                <option value="">-- Choisir une classe --</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group" style="flex: 2;">
+                                            <label>Matière</label>
+                                            <select id="homework-subject" class="form-control" required>
+                                                <option value="">-- Choisir une matière --</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group" style="flex: 1;">
+                                            <label>Date de rendu</label>
+                                            <input type="date" id="homework-due-date" class="form-control" required>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Titre du devoir</label>
+                                        <input type="text" id="homework-title" class="form-control" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Description du devoir</label>
+                                        <textarea id="homework-description" class="form-control" rows="3" required></textarea>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Fichier du devoir (optionnel)</label>
+                                        <div class="file-upload" id="homework-file-upload">
+                                            <i class="fas fa-cloud-upload-alt" style="font-size: 2rem; color: #ccc;"></i>
+                                            <p>Glissez-déposez un fichier ici ou cliquez pour sélectionner</p>
+                                            <input type="file" id="homework-file" class="hidden" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                                            <button type="button" id="homework-file-btn" class="btn btn-secondary">Sélectionner un fichier</button>
+                                        </div>
+                                        <div id="homework-file-preview"></div>
+                                    </div>
+                                    <button type="button" id="add-homework-btn" class="btn btn-primary">
+                                        <i class="fas fa-paper-plane"></i> Publier le Devoir
+                                    </button>
+                                </form>
+                            </div>
+                            
+                            <!-- Liste des devoirs -->
+                            <div style="margin-top: 2rem;">
+                                <h4>Devoirs assignés</h4>
+                                <div id="homework-list-container"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Page: Proclamation -->
+                <div id="proclamation-page" class="page">
+                    <div class="card">
+                        <h3>Gestion des Proclamations</h3>
+                        <div class="form-row" style="margin-bottom: 1.5rem;">
+                            <div class="form-group" style="flex: 1;">
+                                <label>Sélectionner une classe</label>
+                                <select id="proclamation-class" class="form-control">
+                                    <option value="">-- Choisir une classe --</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="flex: 1;">
+                                <label>Période</label>
+                                <select id="proclamation-period" class="form-control">
+                                    <option value="trimestre1">1er Trimestre</option>
+                                    <option value="trimestre2">2ème Trimestre</option>
+                                    <option value="trimestre3">3ème Trimestre</option>
+                                    <option value="semestre1">1er Semestre</option>
+                                    <option value="semestre2">2ème Semestre</option>
+                                    <option value="annuel">Annuel</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="flex: 1;">
+                                <button id="regroup-grades-btn" class="btn btn-primary" style="margin-top: 1.5rem;">
+                                    <i class="fas fa-cogs"></i> Regrouper les Cotes
+                                </button>
+                            </div>
+                            <div class="form-group" style="flex: 1;">
+                                <button id="download-proclamation-btn" class="btn btn-success" style="margin-top: 1.5rem;">
+                                    <i class="fas fa-download"></i> Télécharger
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <h4>Tableau de Proclamation</h4>
+                            <div id="proclamation-table-container" class="table-container"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Page: Mon Emploi du Temps -->
+                <div id="schedule-page" class="page">
+                    <div class="loading" id="schedule-loading">
+                        <i class="fas fa-spinner fa-spin"></i> Chargement de l'emploi du temps...
+                    </div>
+                    <div id="schedule-content" class="hidden">
+                        <div class="card">
+                            <h3>Mon Emploi du Temps</h3>
+                            <div id="schedule-container"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Page: Mon Profil -->
+                <div id="profile-page" class="page">
+                    <div class="card">
+                        <h3>Mon Profil</h3>
+                        <div style="display: flex; align-items: center; gap: 2rem; margin-bottom: 2rem;">
+                            <!-- Photo de profil dans la page profil -->
+                            <div class="profile-avatar" id="profile-page-avatar" style="width: 100px; height: 100px;">
+                                <i class="fas fa-user-tie"></i>
+                            </div>
+                            <div style="flex: 1;">
+                                <div class="form-row" style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+                                    <div class="form-group" style="flex: 1;">
+                                        <label>Matricule Enseignant</label>
+                                        <input type="text" id="profile-matricule" class="form-control" readonly>
+                                    </div>
+                                    <div class="form-group" style="flex: 2;">
+                                        <label>Nom Complet</label>
+                                        <input type="text" id="profile-fullname" class="form-control" readonly>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Matières enseignées</label>
+                                    <input type="text" id="profile-subjects" class="form-control" readonly>
+                                </div>
+                                <div class="form-group">
+                                    <label>Classes assignées</label>
+                                    <input type="text" id="profile-classes" class="form-control" readonly>
+                                </div>
+                                <div class="form-group">
+                                    <label>Email Personnel</label>
+                                    <input type="email" id="profile-email" class="form-control" readonly>
+                                </div>
+                                <div class="form-group">
+                                    <label>Date d'inscription</label>
+                                    <input type="text" id="profile-createdAt" class="form-control" readonly>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3>Changer mon mot de passe</h3>
+                        <form id="change-password-form">
+                            <div class="form-group">
+                                <label>Mot de passe actuel</label>
+                                <input type="password" id="current-password" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Nouveau mot de passe</label>
+                                <input type="password" id="new-password" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Confirmer le nouveau mot de passe</label>
+                                <input type="password" id="confirm-new-password" class="form-control" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Changer le mot de passe</button>
+                        </form>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modal pour visualiser les détails d'une classe -->
+    <div id="class-details-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Détails de la Classe</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div id="class-details-content">
+                <!-- Contenu généré dynamiquement -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal pour visualiser les soumissions de devoirs -->
+    <div id="submissions-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Soumissions des Élèves</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div id="submissions-content">
+                <!-- Contenu généré dynamiquement -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal pour corriger un devoir -->
+    <div id="grade-submission-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Correction du Devoir</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div id="grade-submission-content">
+                <!-- Contenu généré dynamiquement -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal pour modifier une note publiée -->
+    <div id="edit-grade-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Modifier une Note</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div id="edit-grade-content">
+                <!-- Contenu généré dynamiquement -->
+            </div>
+        </div>
+    </div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.1/firebase-app.js";
+    import { 
+        getAuth, 
+        onAuthStateChanged, 
+        signInWithEmailAndPassword, 
+        signOut, 
+        updatePassword,
+        createUserWithEmailAndPassword 
+    } from "https://www.gstatic.com/firebasejs/9.22.1/firebase-auth.js";
+    import { 
+        getFirestore, 
+        collection, 
+        getDocs, 
+        query, 
+        where, 
+        orderBy,
+        doc,
+        updateDoc,
+        getDoc,
+        setDoc,
+        addDoc,
+        serverTimestamp,
+        writeBatch,
+        arrayUnion,
+        arrayRemove,
+        deleteDoc
+    } from "https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore.js";
+
+    // CONFIGURATION FIREBASE
+    const firebaseConfig = {
+      apiKey: "AIzaSyBn7VIddclO7KtrXb5sibCr9SjVLjOy-qI",
+      authDomain: "theo1d.firebaseapp.com",
+      projectId: "theo1d",
+      storageBucket: "theo1d.firebasestorage.app",
+      messagingSenderId: "269629842962",
+      appId: "1:269629842962:web:a80a12b04448fe1e595acb",
+      measurementId: "G-TNSG1XFMDZ"
+    };
+
+    // CONFIGURATION CLOUDINARY
+    const CLOUDINARY_CONFIG = {
+        cloudName: 'diwn8sxtn',
+        uploadPreset: 'cs_lacolombe'
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentTeacher = null;
+    let teacherClasses = [];
+    let currentAttendance = {};
+    let currentGrades = {};
+    let isClassTutor = false;
+    let persistentGradesTable = [];
+    let currentEditingIndex = -1;
+
+    // FONCTION UPLOAD CLOUDINARY
+    async function uploadToCloudinary(file, folder = 'cs-lacolombe') {
+        if (!file) return null;
+        
+        return new Promise((resolve, reject) => {
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('upload_preset', CLOUDINARY_CONFIG.uploadPreset);
+            formData.append('folder', folder);
+            
+            fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CONFIG.cloudName}/upload`, {
+                method: 'POST', 
+                body: formData 
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                resolve({
+                    url: data.secure_url,
+                    publicId: data.public_id,
+                    format: data.format
+                });
+            })
+            .catch(error => {
+                reject(error);
+            });
+        });
+    }
+
+    // --- FONCTION POUR AFFICHER LA PHOTO DE L'ENSEIGNANT ---
+    function displayTeacherPhoto(photoURL, elementId) {
+        const element = document.getElementById(elementId);
+        if (!element) return;
+        
+        if (photoURL) {
+            element.innerHTML = `<img src="${photoURL}" style="width: 100%; height: 100%; object-fit: cover;">`;
+        } else {
+            element.innerHTML = '<i class="fas fa-user-tie"></i>';
+        }
+    }
+
+    // --- FONCTION POUR AFFICHER LA PHOTO DANS L'EN-TÊTE ---
+    function displayTeacherPhotoHeader(photoURL) {
+        const headerElement = document.getElementById('teacher-photo-header');
+        if (!headerElement) return;
+        
+        if (photoURL) {
+            headerElement.innerHTML = `<img src="${photoURL}" class="teacher-photo-header">`;
+        } else {
+            headerElement.innerHTML = '<div class="photo-placeholder-header"><i class="fas fa-user-tie"></i></div>';
+        }
+    }
+
+    // --- Gestion des onglets de connexion ---
+    document.querySelectorAll('.tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            document.querySelectorAll('.tab, .tab-content').forEach(el => el.classList.remove('active'));
+            tab.classList.add('active');
+            document.getElementById(tab.dataset.tab + '-tab').classList.add('active');
+            document.getElementById('login-alert').classList.add('hidden');
+        });
+    });
+
+    // --- Authentification ---
+    onAuthStateChanged(auth, async (user) => {
+        if (user) {
+            const q = query(collection(db, 'teachers'), where('uid', '==', user.uid));
+            const snap = await getDocs(q);
+            
+            if (!snap.empty) {
+                currentTeacher = { id: snap.docs[0].id, ...snap.docs[0].data() };
+                document.getElementById('login-overlay').classList.add('hidden');
+                document.getElementById('app-root').classList.remove('hidden');
+                
+                displayTeacherPhoto(currentTeacher.photoURL, 'teacher-profile-avatar');
+                displayTeacherPhoto(currentTeacher.photoURL, 'profile-page-avatar');
+                displayTeacherPhotoHeader(currentTeacher.photoURL);
+                
+                await loadTeacherClasses();
+                await checkIfClassTutor();
+                initializePortal();
+            } else {
+                await signOut(auth);
+                showLoginAlert("Accès refusé. Votre compte n'est pas reconnu.", "error");
+            }
+        } else {
+            document.getElementById('login-overlay').classList.remove('hidden');
+            document.getElementById('app-root').classList.add('hidden');
+        }
+    });
+
+    // --- Vérifier si l'enseignant est titulaire d'une classe ---
+    async function checkIfClassTutor() {
+        try {
+            const tutorQuery = query(collection(db, 'class_tutors'), where('teacherId', '==', currentTeacher.id));
+            const tutorSnap = await getDocs(tutorQuery);
+            
+            isClassTutor = !tutorSnap.empty;
+            
+            // Afficher ou masquer l'onglet Proclamation selon le statut
+            const proclamationNavItem = document.getElementById('proclamation-nav-item');
+            if (isClassTutor) {
+                proclamationNavItem.classList.remove('hidden');
+            } else {
+                proclamationNavItem.classList.add('hidden');
+            }
+            
+        } catch (error) {
+            console.error('Erreur vérification statut titulaire:', error);
+            isClassTutor = false;
+        }
+    }
+
+    // --- Charger les classes de l'enseignant ---
+    async function loadTeacherClasses() {
+        try {
+            console.log('Chargement des classes pour l\'enseignant:', currentTeacher.matricule);
+            
+            let classesQuery = query(collection(db, 'teacher_classes'), where('teacherMatricule', '==', currentTeacher.matricule));
+            let classesSnap = await getDocs(classesQuery);
+            
+            if (classesSnap.empty) {
+                classesQuery = query(collection(db, 'teacher_classes'), where('teacherId', '==', currentTeacher.id));
+                classesSnap = await getDocs(classesQuery);
+            }
+
+            if (classesSnap.empty) {
+                if (currentTeacher.classes && currentTeacher.classes.length > 0) {
+                    teacherClasses = currentTeacher.classes;
+                } else {
+                    teacherClasses = currentTeacher.subjects.map(subject => ({
+                        className: `Classe ${subject}`,
+                        subject: subject,
+                        level: 'Non spécifié'
+                    }));
+                }
+            } else {
+                teacherClasses = classesSnap.docs.map(doc => doc.data());
+            }
+            
+            console.log('Classes chargées:', teacherClasses);
+            
+        } catch (error) {
+            console.error('Erreur lors du chargement des classes:', error);
+            teacherClasses = currentTeacher.subjects.map(subject => ({
+                className: `Classe ${subject}`,
+                subject: subject,
+                level: 'Non spécifié'
+            }));
+        }
+    }
+
+    // --- Connexion avec matricule enseignant ---
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const matricule = document.getElementById('login-matricule').value;
+        const password = document.getElementById('login-password').value;
+        
+        showLoginAlert("Connexion en cours...", "info");
+        
+        try {
+            const q = query(collection(db, 'teachers'), where('matricule', '==', matricule));
+            const teacherSnap = await getDocs(q);
+            
+            if (teacherSnap.empty) {
+                showLoginAlert('Matricule enseignant inconnu', 'error');
+                return;
+            }
+            
+            const teacherData = teacherSnap.docs[0].data();
+            
+            if (!teacherData.personalEmail) {
+                showLoginAlert('Veuillez d\'abord activer votre compte avec votre email personnel', 'error');
+                document.querySelector('.tab[data-tab="register"]').click();
+                return;
+            }
+            
+            await signInWithEmailAndPassword(auth, teacherData.personalEmail, password);
+            showLoginAlert('Connexion réussie!', 'success');
+            
+        } catch (error) {
+            console.error('Erreur de connexion:', error);
+            if (error.code === 'auth/user-not-found') {
+                showLoginAlert('Aucun compte trouvé avec cet email', 'error');
+            } else if (error.code === 'auth/wrong-password') {
+                showLoginAlert('Mot de passe incorrect', 'error');
+            } else {
+                showLoginAlert('Erreur de connexion: ' + error.message, 'error');
+            }
+        }
+    });
+
+    // --- Activation de compte avec matricule enseignant ---
+    document.getElementById('register-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const matricule = document.getElementById('register-matricule').value;
+        const email = document.getElementById('register-email').value;
+        const password = document.getElementById('register-password').value;
+        const confirmPassword = document.getElementById('register-confirm-password').value;
+        
+        if (password !== confirmPassword) {
+            showLoginAlert('Les mots de passe ne correspondent pas', 'error');
+            return;
+        }
+        
+        if (password.length < 6) {
+            showLoginAlert('Le mot de passe doit contenir au moins 6 caractères', 'error');
+            return;
+        }
+        
+        showLoginAlert("Activation du compte en cours...", "info");
+        
+        try {
+            const q = query(collection(db, 'teachers'), where('matricule', '==', matricule));
+            const teacherSnap = await getDocs(q);
+            
+            if (teacherSnap.empty) {
+                showLoginAlert('Matricule enseignant inconnu. Veuillez vérifier votre matricule.', 'error');
+                return;
+            }
+            
+            const teacherDoc = teacherSnap.docs[0];
+            const teacherData = teacherDoc.data();
+            
+            if (teacherData.personalEmail) {
+                showLoginAlert('Ce compte est déjà activé. Veuillez vous connecter.', 'error');
+                document.querySelector('.tab[data-tab="login"]').click();
+                return;
+            }
+            
+            const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+            const user = userCredential.user;
+            
+            await updateDoc(doc(db, 'teachers', teacherDoc.id), {
+                personalEmail: email,
+                uid: user.uid,
+                accountActivated: true,
+                activatedAt: new Date()
+            });
+            
+            showLoginAlert('Compte activé avec succès! Vous pouvez maintenant vous connecter.', 'success');
+            document.querySelector('.tab[data-tab="login"]').click();
+            document.getElementById('register-form').reset();
+            
+        } catch (error) {
+            console.error('Erreur d\'activation:', error);
+            if (error.code === 'auth/email-already-in-use') {
+                showLoginAlert('Cet email est déjà utilisé par un autre compte', 'error');
+            } else if (error.code === 'auth/invalid-email') {
+                showLoginAlert('Format d\'email invalide', 'error');
+            } else {
+                showLoginAlert('Erreur lors de l\'activation du compte: ' + error.message, 'error');
+            }
+        }
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', () => signOut(auth));
+
+    // --- Initialisation du portail ---
+    function initializePortal() {
+        document.getElementById('teacher-name-header').textContent = currentTeacher.fullName;
+        document.getElementById('teacher-fullname').textContent = currentTeacher.fullName;
+        document.getElementById('teacher-subjects').textContent = `Matières: ${currentTeacher.subjects.join(', ')}`;
+        document.getElementById('teacher-matricule').textContent = `Matricule: ${currentTeacher.matricule}`;
+        
+        document.getElementById('profile-matricule').value = currentTeacher.matricule;
+        document.getElementById('profile-fullname').value = currentTeacher.fullName;
+        document.getElementById('profile-subjects').value = currentTeacher.subjects.join(', ');
+        document.getElementById('profile-classes').value = teacherClasses.map(c => c.className || c).join(', ');
+        document.getElementById('profile-email').value = currentTeacher.personalEmail || 'Non défini';
+        document.getElementById('profile-createdAt').value = currentTeacher.createdAt ? 
+            new Date(currentTeacher.createdAt.toDate()).toLocaleDateString('fr-FR') : 'Non spécifiée';
+        
+        loadDashboardData();
+        loadClassesData();
+        loadStudentsData();
+        loadClassSelects();
+        loadScheduleData();
+        loadProclamationData();
+        loadSavedGradesTable(); // Charger le tableau sauvegardé
+        
+        document.querySelectorAll('#grades-page .tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('#grades-page .tab, #grades-page .tab-content').forEach(el => el.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.tab + '-tab').classList.add('active');
+            });
+        });
+        
+        document.getElementById('direct-class-select').addEventListener('change', loadDirectGradesForm);
+        document.getElementById('attendance-class-select').addEventListener('change', loadAttendanceForm);
+        document.getElementById('attendance-date').addEventListener('change', loadAttendanceForm);
+        document.getElementById('proclamation-class').addEventListener('change', loadProclamationGradesForm);
+        
+        // Charger les notes publiées pour les titulaires
+        if (isClassTutor) {
+            loadPublishedGradesForTutors();
+        }
+    }
+
+    // --- Chargement des Données ---
+    async function loadDashboardData() {
+        showLoading('dashboard');
+        
+        try {
+            document.getElementById('classes-count').textContent = teacherClasses.length;
+            
+            let totalStudents = 0;
+            for (const classData of teacherClasses) {
+                const className = classData.className || classData;
+                const studentsQuery = query(collection(db, 'students'), where('class', '==', className));
+                const studentsSnap = await getDocs(studentsQuery);
+                totalStudents += studentsSnap.size;
+            }
+            document.getElementById('students-count').textContent = totalStudents;
+            
+            const pendingGradesQuery = query(
+                collection(db, 'grades'), 
+                where('teacherId', '==', currentTeacher.id),
+                where('published', '==', false)
+            );
+            const pendingGradesSnap = await getDocs(pendingGradesQuery);
+            document.getElementById('pending-grades').textContent = pendingGradesSnap.size;
+            
+            const pendingHomeworkQuery = query(
+                collection(db, 'homework'), 
+                where('teacherId', '==', currentTeacher.id),
+                where('dueDate', '>=', new Date())
+            );
+            const pendingHomeworkSnap = await getDocs(pendingHomeworkQuery);
+            document.getElementById('pending-homework').textContent = pendingHomeworkSnap.size;
+            
+            await loadNextClasses();
+            await loadNextClassInfo();
+            
+        } catch (error) {
+            console.error('Erreur chargement dashboard:', error);
+        }
+        
+        hideLoading('dashboard');
+    }
+
+    async function loadNextClasses() {
+        const container = document.getElementById('next-classes-container');
+        
+        let html = '';
+        teacherClasses.slice(0, 6).forEach(cls => {
+            const className = cls.className || cls;
+            const subject = cls.subject || currentTeacher.subjects[0];
+            html += `
+                <div class="class-card">
+                    <h4>${className}</h4>
+                    <p><strong>Matière:</strong> ${subject}</p>
+                    <p><strong>Niveau:</strong> ${cls.level || 'Non spécifié'}</p>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+    }
+
+    async function loadNextClassInfo() {
+        const container = document.getElementById('next-class-details');
+        
+        try {
+            const scheduleQuery = query(
+                collection(db, 'teacher_schedule'), 
+                where('teacherId', '==', currentTeacher.id)
+            );
+            const scheduleSnap = await getDocs(scheduleQuery);
+            
+            if (!scheduleSnap.empty) {
+                const now = new Date();
+                const today = now.getDay();
+                const currentTime = now.getHours() * 60 + now.getMinutes();
+                
+                let nextClass = null;
+                let minTimeDiff = Infinity;
+                
+                scheduleSnap.docs.forEach(doc => {
+                    const session = doc.data();
+                    const sessionDay = session.dayOfWeek;
+                    const [hours, minutes] = session.startTime.split(':').map(Number);
+                    const sessionStartMinutes = hours * 60 + minutes;
+                    
+                    let timeDiff;
+                    if (sessionDay > today) {
+                        timeDiff = (sessionDay - today) * 24 * 60 + sessionStartMinutes;
+                    } else if (sessionDay === today && sessionStartMinutes > currentTime) {
+                        timeDiff = sessionStartMinutes - currentTime;
+                    } else {
+                        return;
+                    }
+                    
+                    if (timeDiff < minTimeDiff) {
+                        minTimeDiff = timeDiff;
+                        nextClass = session;
+                    }
+                });
+                
+                if (nextClass) {
+                    const days = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+                    container.innerHTML = `
+                        <p><strong>${nextClass.subject}</strong> avec la classe <strong>${nextClass.className}</strong></p>
+                        <p>${days[nextClass.dayOfWeek]} à ${nextClass.startTime} - ${nextClass.endTime}</p>
+                        <p>Salle: ${nextClass.room || 'Non spécifiée'}</p>
+                    `;
+                } else {
+                    container.textContent = 'Aucun cours prévu aujourd\'hui';
+                }
+            } else {
+                container.textContent = 'Aucun emploi du temps disponible';
+            }
+        } catch (error) {
+            console.error('Erreur chargement prochain cours:', error);
+            container.textContent = 'Erreur de chargement';
+        }
+    }
+
+    async function loadClassesData() {
+        showLoading('classes');
+        const container = document.getElementById('classes-container');
+        
+        if (teacherClasses.length === 0) {
+            container.innerHTML = '<p>Aucune classe assignée.</p>';
+            hideLoading('classes');
+            return;
+        }
+        
+        let html = '';
+        for (const classData of teacherClasses) {
+            const className = classData.className || classData;
+            const subject = classData.subject || currentTeacher.subjects[0];
+            
+            try {
+                const studentsQuery = query(collection(db, 'students'), where('class', '==', className));
+                const studentsSnap = await getDocs(studentsQuery);
+                
+                html += `
+                    <div class="class-card">
+                        <h4>${className}</h4>
+                        <p><strong>Matière:</strong> ${subject}</p>
+                        <p><strong>Nombre d'élèves:</strong> ${studentsSnap.size}</p>
+                        <p><strong>Niveau:</strong> ${classData.level || 'Non spécifié'}</p>
+                        <div style="margin-top: 1rem;">
+                            <button class="btn btn-primary" onclick="viewClassDetails('${className}')">
+                                Voir Détails
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Erreur chargement classe:', error);
+            }
+        }
+        container.innerHTML = html;
+        hideLoading('classes');
+    }
+
+    async function loadStudentsData() {
+        showLoading('students');
+        const container = document.getElementById('students-container');
+        const classFilter = document.getElementById('students-class-filter');
+        
+        classFilter.innerHTML = '<option value="">Toutes les classes</option>';
+        teacherClasses.forEach(classData => {
+            const className = classData.className || classData;
+            classFilter.innerHTML += `<option value="${className}">${className}</option>`;
+        });
+        
+        classFilter.addEventListener('change', async () => {
+            await displayStudents(classFilter.value);
+        });
+        
+        await displayStudents('');
+        hideLoading('students');
+    }
+
+    async function displayStudents(classNameFilter) {
+        const container = document.getElementById('students-container');
+        
+        let studentsDocs = [];
+        
+        if (classNameFilter) {
+            try {
+                const studentsQuery = query(collection(db, 'students'), where('class', '==', classNameFilter));
+                const studentsSnap = await getDocs(studentsQuery);
+                studentsDocs = studentsSnap.docs;
+            } catch (error) {
+                console.error('Erreur chargement élèves:', error);
+            }
+        } else {
+            for (const classData of teacherClasses) {
+                const className = classData.className || classData;
+                try {
+                    const studentsQuery = query(collection(db, 'students'), where('class', '==', className));
+                    const studentsSnap = await getDocs(studentsQuery);
+                    studentsDocs = studentsDocs.concat(studentsSnap.docs);
+                } catch (error) {
+                    console.error('Erreur chargement élèves:', error);
+                }
+            }
+        }
+        
+        displayStudentsTable(studentsDocs);
+    }
+
+    function displayStudentsTable(studentsDocs) {
+        const container = document.getElementById('students-container');
+        
+        if (studentsDocs.length === 0) {
+            container.innerHTML = '<p>Aucun élève trouvé dans vos classes.</p>';
+            return;
+        }
+        
+        let html = `
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Photo</th>
+                            <th>Matricule</th>
+                            <th>Nom Complet</th>
+                            <th>Classe</th>
+                            <th>Option</th>
+                            <th>Date de Naissance</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+        `;
+        
+        studentsDocs.forEach(doc => {
+            const student = doc.data();
+            const photoHTML = student.photoURL 
+                ? `<img src="${student.photoURL}" class="student-photo">`
+                : '<div class="photo-placeholder"><i class="fas fa-user"></i></div>';
+            
+            html += `
+                <tr>
+                    <td>${photoHTML}</td>
+                    <td>${student.matricule}</td>
+                    <td>${student.fullName}</td>
+                    <td>${student.class}</td>
+                    <td>${getOptionName(student.option)}</td>
+                    <td>${student.birthdate || 'N/A'}</td>
+                </tr>
+            `;
+        });
+        
+        html += '</tbody></table></div>';
+        container.innerHTML = html;
+    }
+
+    async function loadClassSelects() {
+        showLoading('grades');
+        
+        const classSelects = [
+            'export-class-select', 'attendance-class-select', 'homework-class',
+            'students-class-filter', 'direct-class-select', 'proclamation-class'
+        ];
+        
+        classSelects.forEach(selectId => {
+            const select = document.getElementById(selectId);
+            select.innerHTML = '<option value="">-- Choisir une classe --</option>';
+            
+            teacherClasses.forEach(classData => {
+                const className = classData.className || classData;
+                const subject = classData.subject || currentTeacher.subjects[0];
+                select.innerHTML += `<option value="${className}">${className} - ${subject}</option>`;
+            });
+        });
+        
+        const subjectSelect = document.getElementById('export-subject');
+        const homeworkSubjectSelect = document.getElementById('homework-subject');
+        const directSubjectSelect = document.getElementById('direct-subject');
+        
+        subjectSelect.innerHTML = '<option value="">-- Choisir une matière --</option>';
+        homeworkSubjectSelect.innerHTML = '<option value="">-- Choisir une matière --</option>';
+        directSubjectSelect.innerHTML = '<option value="">-- Choisir une matière --</option>';
+        
+        currentTeacher.subjects.forEach(subject => {
+            subjectSelect.innerHTML += `<option value="${subject}">${subject}</option>`;
+            homeworkSubjectSelect.innerHTML += `<option value="${subject}">${subject}</option>`;
+            directSubjectSelect.innerHTML += `<option value="${subject}">${subject}</option>`;
+        });
+        
+        hideLoading('grades');
+    }
+
+    // --- Gestion du chargement ---
+    function showLoading(page) {
+        const loadingEl = document.getElementById(`${page}-loading`);
+        const contentEl = document.getElementById(`${page}-content`);
+        if (loadingEl) loadingEl.classList.remove('hidden');
+        if (contentEl) contentEl.classList.add('hidden');
+    }
+
+    function hideLoading(page) {
+        const loadingEl = document.getElementById(`${page}-loading`);
+        const contentEl = document.getElementById(`${page}-content`);
+        if (loadingEl) loadingEl.classList.add('hidden');
+        if (contentEl) contentEl.classList.remove('hidden');
+    }
+
+    // --- Fonctions utilitaires ---
+    function getOptionName(optionCode) {
+        const options = {
+            'SC': 'Scientifique',
+            'LT': 'Littéraire',
+            'CM': 'Commerciale'
+        };
+        return options[optionCode] || optionCode;
+    }
+
+    function showAlert(message, type = 'info') {
+        const alertBox = document.getElementById('global-alert');
+        alertBox.textContent = message;
+        alertBox.className = `alert alert-${type}`;
+        alertBox.classList.remove('hidden');
+        setTimeout(() => alertBox.classList.add('hidden'), 6000);
+    }
+
+    function showLoginAlert(message, type = 'info') {
+        const alertBox = document.getElementById('login-alert');
+        alertBox.textContent = message;
+        alertBox.className = `alert alert-${type}`;
+        alertBox.classList.remove('hidden');
+        setTimeout(() => alertBox.classList.add('hidden'), 6000);
+    }
+
+    // --- Navigation ---
+    document.querySelectorAll('.nav-menu a').forEach(link => {
+        link.addEventListener('click', e => {
+            e.preventDefault();
+            document.querySelectorAll('.nav-menu a, .page').forEach(el => el.classList.remove('active'));
+            link.classList.add('active');
+            document.getElementById(link.dataset.page + '-page').classList.add('active');
+            document.getElementById('page-title').textContent = link.textContent;
+            
+            if (link.dataset.page === 'dashboard') {
+                loadDashboardData();
+            } else if (link.dataset.page === 'classes') {
+                loadClassesData();
+            } else if (link.dataset.page === 'students') {
+                loadStudentsData();
+            } else if (link.dataset.page === 'grades') {
+                loadExistingGrades();
+                if (isClassTutor) {
+                    loadPublishedGradesForTutors();
+                }
+            } else if (link.dataset.page === 'attendance') {
+                loadAttendanceHistory();
+            } else if (link.dataset.page === 'homework') {
+                loadHomeworkList();
+            } else if (link.dataset.page === 'proclamation') {
+                loadProclamationData();
+            } else if (link.dataset.page === 'schedule') {
+                loadScheduleData();
+            }
+        });
+    });
+
+    // Initialiser la date d'aujourd'hui
+    const today = new Date().toISOString().split('T')[0];
+    if (document.getElementById('attendance-date')) {
+        document.getElementById('attendance-date').value = today;
+    }
+    if (document.getElementById('homework-due-date')) {
+        document.getElementById('homework-due-date').value = today;
+    }
+    if (document.getElementById('evaluation-date')) {
+        document.getElementById('evaluation-date').value = today;
+    }
+    if (document.getElementById('direct-evaluation-date')) {
+        document.getElementById('direct-evaluation-date').value = today;
+    }
+
+    // Fermer les modals
+    document.querySelectorAll('.close-modal').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.modal').forEach(modal => modal.classList.add('hidden'));
+        });
+    });
+
+    // ==================== GESTION DES NOTES ====================
+
+    // Charger le formulaire de saisie des notes
+    async function loadDirectGradesForm() {
+        const className = document.getElementById('direct-class-select').value;
+        if (!className) return;
+        
+        try {
+            const studentsQuery = query(collection(db, 'students'), where('class', '==', className));
+            const studentsSnap = await getDocs(studentsQuery);
+            
+            let html = `
+                <table class="grades-table">
+                    <thead>
+                        <tr>
+                            <th>N°</th>
+                            <th>Matricule</th>
+                            <th>Nom de l'élève</th>
+                            <th>Note (sur ${document.getElementById('direct-max-points').value})</th>
+                            <th>Remarques</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            let counter = 1;
+            studentsSnap.forEach(doc => {
+                const student = doc.data();
+                html += `
+                    <tr>
+                        <td>${counter}</td>
+                        <td>${student.matricule}</td>
+                        <td>${student.fullName}</td>
+                        <td>
+                            <input type="number" 
+                                   class="grade-input" 
+                                   id="grade-${student.matricule}" 
+                                   min="0" 
+                                   max="${document.getElementById('direct-max-points').value}" 
+                                   step="0.5">
+                        </td>
+                        <td>
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="remark-${student.matricule}" 
+                                   placeholder="Remarques optionnelles">
+                        </td>
+                    </tr>
+                `;
+                counter++;
+            });
+            
+            html += '</tbody></table>';
+            document.getElementById('direct-grades-container').innerHTML = html;
+            
+        } catch (error) {
+            console.error('Erreur chargement formulaire notes:', error);
+            showAlert('Erreur lors du chargement des élèves', 'error');
+        }
+    }
+
+    // Ajouter les notes au tableau persistant
+    document.getElementById('add-to-table-btn').addEventListener('click', async () => {
+        const className = document.getElementById('direct-class-select').value;
+        const subject = document.getElementById('direct-subject').value;
+        const gradeType = document.getElementById('direct-grade-type').value;
+        const maxPoints = document.getElementById('direct-max-points').value;
+        const description = document.getElementById('direct-evaluation-description').value;
+        const evaluationDate = document.getElementById('direct-evaluation-date').value;
+        
+        if (!className || !subject || !gradeType) {
+            showAlert('Veuillez sélectionner une classe, une matière et un type d\'évaluation', 'error');
+            return;
+        }
+        
+        try {
+            const studentsQuery = query(collection(db, 'students'), where('class', '==', className));
+            const studentsSnap = await getDocs(studentsQuery);
+            
+            const newGrades = [];
+            studentsSnap.forEach(doc => {
+                const student = doc.data();
+                const gradeInput = document.getElementById(`grade-${student.matricule}`);
+                const remarkInput = document.getElementById(`remark-${student.matricule}`);
+                
+                if (gradeInput && gradeInput.value) {
+                    newGrades.push({
+                        studentMatricule: student.matricule,
+                        studentName: student.fullName,
+                        grade: parseFloat(gradeInput.value),
+                        remark: remarkInput ? remarkInput.value : '',
+                        maxPoints: parseFloat(maxPoints),
+                        subject: subject,
+                        gradeType: gradeType,
+                        description: description,
+                        evaluationDate: evaluationDate,
+                        className: className,
+                        teacherId: currentTeacher.id,
+                        teacherName: currentTeacher.fullName,
+                        addedAt: new Date()
+                    });
+                }
+            });
+            
+            if (newGrades.length === 0) {
+                showAlert('Aucune note saisie', 'error');
+                return;
+            }
+            
+            // Ajouter au tableau persistant
+            persistentGradesTable = persistentGradesTable.concat(newGrades);
+            
+            // Mettre à jour l'affichage du tableau
+            updatePersistentGradesTable();
+            
+            showAlert(`${newGrades.length} notes ajoutées au tableau`, 'success');
+            
+        } catch (error) {
+            console.error('Erreur ajout notes au tableau:', error);
+            showAlert('Erreur lors de l\'ajout des notes au tableau', 'error');
+        }
+    });
+
+    // Mettre à jour l'affichage du tableau persistant
+    function updatePersistentGradesTable() {
+        const tableBody = document.getElementById('persistent-grades-body');
+        
+        if (persistentGradesTable.length === 0) {
+            tableBody.innerHTML = '<tr><td colspan="9" style="text-align: center;">Aucune note dans le tableau</td></tr>';
+            return;
+        }
+        
+        let html = '';
+        persistentGradesTable.forEach((grade, index) => {
+            html += `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${grade.studentName}</td>
+                    <td>${grade.studentMatricule}</td>
+                    <td>${grade.subject}</td>
+                    <td>${grade.gradeType}</td>
+                    <td>${grade.maxPoints}</td>
+                    <td>${grade.grade}</td>
+                    <td>${grade.evaluationDate}</td>
+                    <td>
+                        <button class="btn btn-warning btn-sm" onclick="editGrade(${index})">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-danger btn-sm" onclick="removeGrade(${index})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `;
+        });
+        
+        tableBody.innerHTML = html;
+    }
+
+    // Éditer une note
+    window.editGrade = function(index) {
+        const grade = persistentGradesTable[index];
+        
+        // Remplir le formulaire avec les données de la note
+        document.getElementById('direct-class-select').value = grade.className;
+        document.getElementById('direct-subject').value = grade.subject;
+        document.getElementById('direct-grade-type').value = grade.gradeType;
+        document.getElementById('direct-max-points').value = grade.maxPoints;
+        document.getElementById('direct-evaluation-description').value = grade.description;
+        document.getElementById('direct-evaluation-date').value = grade.evaluationDate;
+        
+        // Charger le formulaire et pré-remplir les notes
+        currentEditingIndex = index;
+        loadDirectGradesForm().then(() => {
+            // Pré-remplir les notes après le chargement du formulaire
+            setTimeout(() => {
+                const gradeInput = document.getElementById(`grade-${grade.studentMatricule}`);
+                const remarkInput = document.getElementById(`remark-${grade.studentMatricule}`);
+                
+                if (gradeInput) gradeInput.value = grade.grade;
+                if (remarkInput) remarkInput.value = grade.remark;
+                
+                showAlert('Modifiez la note et cliquez sur "Mettre à jour"', 'info');
+                
+                // Changer le bouton en "Mettre à jour"
+                document.getElementById('add-to-table-btn').innerHTML = '<i class="fas fa-sync"></i> Mettre à jour';
+                document.getElementById('add-to-table-btn').onclick = updateGrade;
+            }, 500);
+        });
+    };
+
+    // Mettre à jour une note
+    function updateGrade() {
+        if (currentEditingIndex === -1) return;
+        
+        const className = document.getElementById('direct-class-select').value;
+        const subject = document.getElementById('direct-subject').value;
+        const gradeType = document.getElementById('direct-grade-type').value;
+        const maxPoints = document.getElementById('direct-max-points').value;
+        const description = document.getElementById('direct-evaluation-description').value;
+        const evaluationDate = document.getElementById('direct-evaluation-date').value;
+        
+        const gradeToUpdate = persistentGradesTable[currentEditingIndex];
+        const gradeInput = document.getElementById(`grade-${gradeToUpdate.studentMatricule}`);
+        const remarkInput = document.getElementById(`remark-${gradeToUpdate.studentMatricule}`);
+        
+        if (gradeInput && gradeInput.value) {
+            // Mettre à jour la note
+            persistentGradesTable[currentEditingIndex] = {
+                ...gradeToUpdate,
+                grade: parseFloat(gradeInput.value),
+                remark: remarkInput ? remarkInput.value : '',
+                maxPoints: parseFloat(maxPoints),
+                subject: subject,
+                gradeType: gradeType,
+                description: description,
+                evaluationDate: evaluationDate,
+                className: className,
+                updatedAt: new Date()
+            };
+            
+            // Mettre à jour l'affichage
+            updatePersistentGradesTable();
+            
+            // Réinitialiser le formulaire
+            resetForm();
+            
+            showAlert('Note mise à jour avec succès', 'success');
+        }
+    }
+
+    // Supprimer une note
+    window.removeGrade = function(index) {
+        if (confirm('Êtes-vous sûr de vouloir supprimer cette note ?')) {
+            persistentGradesTable.splice(index, 1);
+            updatePersistentGradesTable();
+            showAlert('Note supprimée avec succès', 'success');
+        }
+    };
+
+    // Effacer le formulaire
+    document.getElementById('clear-form-btn').addEventListener('click', resetForm);
+
+    function resetForm() {
+        document.getElementById('direct-class-select').value = '';
+        document.getElementById('direct-subject').value = '';
+        document.getElementById('direct-grade-type').value = 'devoir';
+        document.getElementById('direct-max-points').value = '20';
+        document.getElementById('direct-evaluation-description').value = '';
+        document.getElementById('direct-evaluation-date').value = new Date().toISOString().split('T')[0];
+        document.getElementById('direct-grades-container').innerHTML = '';
+        
+        // Réinitialiser le bouton
+        document.getElementById('add-to-table-btn').innerHTML = '<i class="fas fa-table"></i> Ajouter au Tableau';
+        document.getElementById('add-to-table-btn').onclick = function() {
+            document.getElementById('add-to-table-btn').click();
+        };
+        
+        currentEditingIndex = -1;
+    }
+
+    // Publier aux élèves
+    document.getElementById('publish-to-students-btn').addEventListener('click', async () => {
+        if (persistentGradesTable.length === 0) {
+            showAlert('Aucune note à publier', 'error');
+            return;
+        }
+        
+        try {
+            // Grouper les notes par évaluation (classe + matière + type + date)
+            const evaluations = {};
+            
+            persistentGradesTable.forEach(grade => {
+                const key = `${grade.className}_${grade.subject}_${grade.gradeType}_${grade.evaluationDate}`;
+                
+                if (!evaluations[key]) {
+                    evaluations[key] = {
+                        teacherId: grade.teacherId,
+                        teacherName: grade.teacherName,
+                        className: grade.className,
+                        subject: grade.subject,
+                        gradeType: grade.gradeType,
+                        description: grade.description,
+                        maxPoints: grade.maxPoints,
+                        evaluationDate: new Date(grade.evaluationDate),
+                        grades: []
+                    };
+                }
+                
+                evaluations[key].grades.push({
+                    studentMatricule: grade.studentMatricule,
+                    studentName: grade.studentName,
+                    grade: grade.grade,
+                    remark: grade.remark
+                });
+            });
+            
+            // Publier chaque évaluation
+            const batch = writeBatch(db);
+            let publishedCount = 0;
+            
+            for (const key in evaluations) {
+                const evaluation = evaluations[key];
+                
+                // Ajouter aux notes publiées
+                const gradeData = {
+                    ...evaluation,
+                    published: true,
+                    publishedAt: new Date(),
+                    createdAt: new Date()
+                };
+                
+                const gradeRef = doc(collection(db, 'grades'));
+                batch.set(gradeRef, gradeData);
+                publishedCount++;
+            }
+            
+            await batch.commit();
+            showAlert(`${publishedCount} évaluation(s) publiée(s) aux élèves avec succès!`, 'success');
+            
+        } catch (error) {
+            console.error('Erreur publication aux élèves:', error);
+            showAlert('Erreur lors de la publication aux élèves', 'error');
+        }
+    });
+
+    // Publier aux titulaires
+    document.getElementById('publish-to-tutors-btn').addEventListener('click', async () => {
+        if (persistentGradesTable.length === 0) {
+            showAlert('Aucune note à publier', 'error');
+            return;
+        }
+        
+        try {
+            // Grouper les notes par évaluation
+            const evaluations = {};
+            
+            persistentGradesTable.forEach(grade => {
+                const key = `${grade.className}_${grade.subject}_${grade.gradeType}_${grade.evaluationDate}`;
+                
+                if (!evaluations[key]) {
+                    evaluations[key] = {
+                        teacherId: grade.teacherId,
+                        teacherName: grade.teacherName,
+                        className: grade.className,
+                        subject: grade.subject,
+                        gradeType: grade.gradeType,
+                        description: grade.description,
+                        maxPoints: grade.maxPoints,
+                        evaluationDate: new Date(grade.evaluationDate),
+                        grades: []
+                    };
+                }
+                
+                evaluations[key].grades.push({
+                    studentMatricule: grade.studentMatricule,
+                    studentName: grade.studentName,
+                    grade: grade.grade,
+                    remark: grade.remark
+                });
+            });
+            
+            // Publier chaque évaluation aux titulaires
+            let publishedCount = 0;
+            
+            for (const key in evaluations) {
+                const evaluation = evaluations[key];
+                
+                const tutorGradeData = {
+                    ...evaluation,
+                    publishedToTutors: true,
+                    publishedAt: new Date(),
+                    createdAt: new Date()
+                };
+                
+                await addDoc(collection(db, 'tutor_grades'), tutorGradeData);
+                publishedCount++;
+            }
+            
+            showAlert(`${publishedCount} évaluation(s) publiée(s) aux titulaires avec succès!`, 'success');
+            
+        } catch (error) {
+            console.error('Erreur publication aux titulaires:', error);
+            showAlert('Erreur lors de la publication aux titulaires', 'error');
+        }
+    });
+
+    // Supprimer le tableau
+    document.getElementById('clear-table-btn').addEventListener('click', () => {
+        if (persistentGradesTable.length === 0) {
+            showAlert('Le tableau est déjà vide', 'info');
+            return;
+        }
+        
+        if (confirm('Êtes-vous sûr de vouloir supprimer toutes les notes du tableau ?')) {
+            persistentGradesTable = [];
+            updatePersistentGradesTable();
+            showAlert('Tableau supprimé avec succès', 'success');
+        }
+    });
+
+    // Sauvegarder le tableau (stockage local)
+    document.getElementById('save-table-btn').addEventListener('click', () => {
+        if (persistentGradesTable.length === 0) {
+            showAlert('Aucune note à sauvegarder', 'error');
+            return;
+        }
+        
+        const saveData = {
+            teacherId: currentTeacher.id,
+            grades: persistentGradesTable,
+            savedAt: new Date()
+        };
+        
+        localStorage.setItem(`grades_table_${currentTeacher.id}`, JSON.stringify(saveData));
+        showAlert('Tableau sauvegardé localement avec succès', 'success');
+    });
+
+    // Charger le tableau sauvegardé au démarrage
+    function loadSavedGradesTable() {
+        const savedData = localStorage.getItem(`grades_table_${currentTeacher.id}`);
+        
+        if (savedData) {
+            try {
+                const data = JSON.parse(savedData);
+                persistentGradesTable = data.grades || [];
+                updatePersistentGradesTable();
+            } catch (error) {
+                console.error('Erreur chargement données sauvegardées:', error);
+            }
+        }
+    }
+
+    // ==================== GESTION DES PRÉSENCES ====================
+
+    // Charger le formulaire de présence
+    async function loadAttendanceForm() {
+        const className = document.getElementById('attendance-class-select').value;
+        const date = document.getElementById('attendance-date').value;
+        
+        if (!className || !date) return;
+        
+        try {
+            const studentsQuery = query(collection(db, 'students'), where('class', '==', className));
+            const studentsSnap = await getDocs(studentsQuery);
+            
+            const attendanceQuery = query(
+                collection(db, 'attendance'),
+                where('className', '==', className),
+                where('date', '==', date),
+                where('teacherId', '==', currentTeacher.id)
+            );
+            
+            const attendanceSnap = await getDocs(attendanceQuery);
+            let existingAttendance = {};
+            
+            if (!attendanceSnap.empty) {
+                existingAttendance = attendanceSnap.docs[0].data().attendance || {};
+            }
+            
+            let html = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Matricule</th>
+                            <th>Nom de l'élève</th>
+                            <th>Statut</th>
+                            <th>Remarques</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            studentsSnap.forEach(doc => {
+                const student = doc.data();
+                const currentStatus = existingAttendance[student.matricule] ? existingAttendance[student.matricule].status : 'present';
+                const currentRemark = existingAttendance[student.matricule] ? existingAttendance[student.matricule].remark : '';
+                
+                html += `
+                    <tr>
+                        <td>${student.matricule}</td>
+                        <td>${student.fullName}</td>
+                        <td>
+                            <select class="form-control attendance-status" id="attendance-${student.matricule}">
+                                <option value="present" ${currentStatus === 'present' ? 'selected' : ''}>Présent</option>
+                                <option value="absent" ${currentStatus === 'absent' ? 'selected' : ''}>Absent</option>
+                                <option value="late" ${currentStatus === 'late' ? 'selected' : ''}>En retard</option>
+                            </select>
+                        </td>
+                        <td>
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="attendance-remark-${student.matricule}" 
+                                   value="${currentRemark}"
+                                   placeholder="Remarques (ex: motif d'absence)">
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            html += '</tbody></table>';
+            document.getElementById('attendance-container').innerHTML = html;
+            
+        } catch (error) {
+            console.error('Erreur chargement formulaire présence:', error);
+            showAlert('Erreur lors du chargement des élèves', 'error');
+        }
+    }
+
+    // Enregistrer les présences
+    document.getElementById('save-attendance-btn').addEventListener('click', async () => {
+        const className = document.getElementById('attendance-class-select').value;
+        const date = document.getElementById('attendance-date').value;
+        
+        if (!className || !date) {
+            showAlert('Veuillez sélectionner une classe et une date', 'error');
+            return;
+        }
+        
+        try {
+            const studentsQuery = query(collection(db, 'students'), where('class', '==', className));
+            const studentsSnap = await getDocs(studentsQuery);
+            
+            const attendance = {};
+            studentsSnap.forEach(doc => {
+                const student = doc.data();
+                const statusSelect = document.getElementById(`attendance-${student.matricule}`);
+                const remarkInput = document.getElementById(`attendance-remark-${student.matricule}`);
+                
+                if (statusSelect) {
+                    attendance[student.matricule] = {
+                        status: statusSelect.value,
+                        remark: remarkInput ? remarkInput.value : '',
+                        studentName: student.fullName
+                    };
+                }
+            });
+
+            const attendanceQuery = query(
+                collection(db, 'attendance'),
+                where('className', '==', className),
+                where('date', '==', date),
+                where('teacherId', '==', currentTeacher.id)
+            );
+            
+            const attendanceSnap = await getDocs(attendanceQuery);
+            
+            if (!attendanceSnap.empty) {
+                await updateDoc(doc(db, 'attendance', attendanceSnap.docs[0].id), {
+                    attendance: attendance,
+                    updatedAt: new Date()
+                });
+            } else {
+                await addDoc(collection(db, 'attendance'), {
+                    teacherId: currentTeacher.id,
+                    teacherName: currentTeacher.fullName,
+                    className: className,
+                    date: date,
+                    attendance: attendance,
+                    published: false,
+                    createdAt: new Date()
+                });
+            }
+            
+            showAlert('Présences enregistrées avec succès', 'success');
+            
+        } catch (error) {
+            console.error('Erreur enregistrement présences:', error);
+            showAlert('Erreur lors de l\'enregistrement des présences', 'error');
+        }
+    });
+
+    // Publier les présences
+    document.getElementById('publish-attendance-btn').addEventListener('click', async () => {
+        const className = document.getElementById('attendance-class-select').value;
+        const date = document.getElementById('attendance-date').value;
+        
+        if (!className || !date) {
+            showAlert('Veuillez sélectionner une classe et une date', 'error');
+            return;
+        }
+        
+        try {
+            const attendanceQuery = query(
+                collection(db, 'attendance'),
+                where('teacherId', '==', currentTeacher.id),
+                where('className', '==', className),
+                where('date', '==', date),
+                where('published', '==', false)
+            );
+            
+            const attendanceSnap = await getDocs(attendanceQuery);
+            
+            if (attendanceSnap.empty) {
+                showAlert('Aucune présence à publier pour cette date', 'info');
+                return;
+            }
+            
+            await updateDoc(doc(db, 'attendance', attendanceSnap.docs[0].id), { 
+                published: true, 
+                publishedAt: new Date() 
+            });
+            
+            showAlert('Présences publiées avec succès', 'success');
+            
+        } catch (error) {
+            console.error('Erreur publication présences:', error);
+            showAlert('Erreur lors de la publication des présences', 'error');
+        }
+    });
+
+    // Charger l'historique des présences
+    async function loadAttendanceHistory() {
+        const container = document.getElementById('attendance-history-container');
+        
+        try {
+            const attendanceQuery = query(
+                collection(db, 'attendance'),
+                where('teacherId', '==', currentTeacher.id),
+                orderBy('date', 'desc')
+            );
+            
+            const attendanceSnap = await getDocs(attendanceQuery);
+            
+            if (attendanceSnap.empty) {
+                container.innerHTML = '<p>Aucune présence enregistrée.</p>';
+                return;
+            }
+            
+            let html = '<div class="table-container"><table><thead><tr><th>Date</th><th>Classe</th><th>Présents</th><th>Absents</th><th>Retards</th><th>Statut</th><th>Actions</th></tr></thead><tbody>';
+            
+            attendanceSnap.forEach(doc => {
+                const attendanceData = doc.data();
+                
+                let presentCount = 0, absentCount = 0, lateCount = 0;
+                Object.values(attendanceData.attendance || {}).forEach(record => {
+                    if (record.status === 'present') presentCount++;
+                    else if (record.status === 'absent') absentCount++;
+                    else if (record.status === 'late') lateCount++;
+                });
+                
+                const status = attendanceData.published ? 
+                    '<span class="grade-badge" style="background: #e8f5e8; color: #2e7d32;">Publié</span>' : 
+                    '<span class="grade-badge" style="background: #fff3e0; color: #ef6c00;">Brouillon</span>';
+                
+                html += `
+                    <tr>
+                        <td>${attendanceData.date}</td>
+                        <td>${attendanceData.className}</td>
+                        <td>${presentCount}</td>
+                        <td>${absentCount}</td>
+                        <td>${lateCount}</td>
+                        <td>${status}</td>
+                        <td>
+                            <button class="btn btn-primary btn-sm" onclick="viewAttendanceDetails('${doc.id}')">Voir</button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            html += '</tbody></table></div>';
+            container.innerHTML = html;
+            
+        } catch (error) {
+            console.error('Erreur chargement historique présences:', error);
+            container.innerHTML = '<p>Erreur de chargement de l\'historique.</p>';
+        }
+    }
+
+    // ==================== GESTION DES DEVOIRS ====================
+
+    // Gestion de l'upload de fichier pour les devoirs
+    const homeworkFileUpload = document.getElementById('homework-file-upload');
+    const homeworkFileInput = document.getElementById('homework-file');
+    const homeworkFileBtn = document.getElementById('homework-file-btn');
+    const homeworkFilePreview = document.getElementById('homework-file-preview');
+    
+    homeworkFileBtn.addEventListener('click', () => {
+        homeworkFileInput.click();
+    });
+    
+    homeworkFileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                if (file.type.startsWith('image/')) {
+                    homeworkFilePreview.innerHTML = `<img src="${e.target.result}" class="file-preview" alt="Aperçu du fichier">`;
+                } else {
+                    homeworkFilePreview.innerHTML = `<p><i class="fas fa-file"></i> ${file.name}</p>`;
+                }
+            };
+            reader.readAsDataURL(file);
+            
+            homeworkFileUpload.classList.add('active');
+        }
+    });
+
+    // Publier un nouveau devoir
+    document.getElementById('add-homework-btn').addEventListener('click', async () => {
+        const className = document.getElementById('homework-class').value;
+        const subject = document.getElementById('homework-subject').value;
+        const dueDate = document.getElementById('homework-due-date').value;
+        const title = document.getElementById('homework-title').value;
+        const description = document.getElementById('homework-description').value;
+        const file = document.getElementById('homework-file').files[0];
+        
+        if (!className || !subject || !dueDate || !title || !description) {
+            showAlert('Veuillez remplir tous les champs obligatoires', 'error');
+            return;
+        }
+        
+        try {
+            let fileURL = null;
+            let fileName = null;
+            
+            if (file) {
+                showAlert('Téléversement du fichier en cours...', 'info');
+                
+                // Upload vers Cloudinary
+                const cloudinaryResult = await uploadToCloudinary(file, 'cs-lacolombe/homework');
+                fileURL = cloudinaryResult.url;
+                fileName = file.name;
+                
+                if (!fileURL) {
+                    throw new Error('Échec du téléversement vers Cloudinary');
+                }
+            }
+            
+            // STRUCTURE CORRECTE POUR LES DEVOIRS
+            const homeworkData = {
+                teacherId: currentTeacher.id,
+                teacherName: currentTeacher.fullName,
+                className: className,
+                subject: subject,
+                title: title,
+                description: description,
+                dueDate: new Date(dueDate),
+                fileURL: fileURL,
+                fileName: fileName,
+                createdAt: new Date(),
+                submissions: []
+            };
+            
+            await addDoc(collection(db, 'homework'), homeworkData);
+            
+            showAlert('Devoir publié avec succès! Les élèves peuvent maintenant le voir.', 'success');
+            document.getElementById('homework-form').reset();
+            homeworkFilePreview.innerHTML = '';
+            homeworkFileUpload.classList.remove('active');
+            
+            loadHomeworkList();
+            
+        } catch (error) {
+            console.error('Erreur publication devoir:', error);
+            showAlert('Erreur lors de la publication du devoir: ' + error.message, 'error');
+        }
+    });
+
+    // Charger la liste des devoirs
+    async function loadHomeworkList() {
+        const container = document.getElementById('homework-list-container');
+        showLoading('homework');
+        
+        try {
+            const homeworkQuery = query(
+                collection(db, 'homework'),
+                where('teacherId', '==', currentTeacher.id),
+                orderBy('createdAt', 'desc')
+            );
+            
+            const homeworkSnap = await getDocs(homeworkQuery);
+            
+            if (homeworkSnap.empty) {
+                container.innerHTML = '<p>Aucun devoir publié.</p>';
+                hideLoading('homework');
+                return;
+            }
+            
+            let html = '';
+            
+            homeworkSnap.forEach(doc => {
+                const homework = doc.data();
+                const dueDate = homework.dueDate.toDate().toLocaleDateString('fr-FR');
+                const createdAt = homework.createdAt.toDate().toLocaleDateString('fr-FR');
+                const submissionCount = homework.submissions ? homework.submissions.length : 0;
+                
+                html += `
+                    <div class="card homework-card">
+                        <h4>${homework.title}</h4>
+                        <p><strong>Classe:</strong> ${homework.className} | <strong>Matière:</strong> ${homework.subject}</p>
+                        <p><strong>Date de rendu:</strong> ${dueDate}</p>
+                        <p><strong>Date de publication:</strong> ${createdAt}</p>
+                        <p>${homework.description}</p>
+                        ${homework.fileURL ? `<p><a href="${homework.fileURL}" target="_blank" class="btn btn-info btn-sm"><i class="fas fa-file-download"></i> Télécharger le fichier (${homework.fileName})</a></p>` : ''}
+                        <p><strong>Soumissions:</strong> ${submissionCount} élève(s)</p>
+                        <div class="homework-actions">
+                            <button class="btn btn-primary" onclick="viewSubmissions('${doc.id}')">
+                                <i class="fas fa-eye"></i> Voir les soumissions
+                            </button>
+                            <button class="btn btn-danger" onclick="deleteHomework('${doc.id}')">
+                                <i class="fas fa-trash"></i> Supprimer
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+            hideLoading('homework');
+            
+        } catch (error) {
+            console.error('Erreur chargement devoirs:', error);
+            container.innerHTML = '<p>Erreur de chargement des devoirs.</p>';
+            hideLoading('homework');
+        }
+    }
+
+    // ==================== EMPLOI DU TEMPS ====================
+
+    async function loadScheduleData() {
+        const container = document.getElementById('schedule-container');
+        showLoading('schedule');
+        
+        try {
+            const scheduleQuery = query(
+                collection(db, 'teacher_schedule'), 
+                where('teacherId', '==', currentTeacher.id),
+                orderBy('dayOfWeek'),
+                orderBy('startTime')
+            );
+            const scheduleSnap = await getDocs(scheduleQuery);
+            
+            if (scheduleSnap.empty) {
+                container.innerHTML = '<p>Aucun emploi du temps disponible.</p>';
+                hideLoading('schedule');
+                return;
+            }
+            
+            const scheduleByDay = {
+                1: [], // Lundi
+                2: [], // Mardi
+                3: [], // Mercredi
+                4: [], // Jeudi
+                5: []  // Vendredi
+            };
+            
+            scheduleSnap.docs.forEach(doc => {
+                const session = doc.data();
+                scheduleByDay[session.dayOfWeek].push(session);
+            });
+            
+            const days = ['', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi'];
+            const now = new Date();
+            const currentDay = now.getDay();
+            const currentTime = now.getHours() * 60 + now.getMinutes();
+            
+            let html = '';
+            
+            for (let day = 1; day <= 5; day++) {
+                const sessions = scheduleByDay[day];
+                if (sessions.length === 0) continue;
+                
+                html += `
+                    <div class="timetable-day">
+                        <h4>${days[day]}</h4>
+                `;
+                
+                sessions.forEach(session => {
+                    const [hours, minutes] = session.startTime.split(':').map(Number);
+                    const sessionStartMinutes = hours * 60 + minutes;
+                    
+                    const isCurrent = (currentDay === day) && 
+                                     (currentTime >= sessionStartMinutes) && 
+                                     (currentTime < sessionStartMinutes + 60);
+                    
+                    html += `
+                        <div class="timetable-session ${isCurrent ? 'current' : ''}">
+                            <div>
+                                <strong>${session.startTime} - ${session.endTime}</strong>
+                                <br>${session.subject} - ${session.className}
+                            </div>
+                            <div>
+                                ${session.room ? `Salle: ${session.room}` : ''}
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                html += '</div>';
+            }
+            
+            container.innerHTML = html;
+            hideLoading('schedule');
+            
+        } catch (error) {
+            console.error('Erreur chargement emploi du temps:', error);
+            container.innerHTML = '<p>Erreur de chargement de l\'emploi du temps.</p>';
+            hideLoading('schedule');
+        }
+    }
+
+    // ==================== PROCLAMATION ====================
+
+    // Charger les données de proclamation
+    async function loadProclamationData() {
+        if (!isClassTutor) {
+            document.getElementById('proclamation-page').innerHTML = '<div class="card"><h3>Accès refusé</h3><p>Vous devez être titulaire d\'une classe pour accéder à cette fonctionnalité.</p></div>';
+            return;
+        }
+        
+        // Remplir le sélecteur de classe avec les classes dont l'enseignant est titulaire
+        const classSelect = document.getElementById('proclamation-class');
+        
+        classSelect.innerHTML = '<option value="">-- Choisir une classe --</option>';
+        
+        try {
+            const tutorQuery = query(collection(db, 'class_tutors'), where('teacherId', '==', currentTeacher.id));
+            const tutorSnap = await getDocs(tutorQuery);
+            
+            tutorSnap.forEach(doc => {
+                const tutorData = doc.data();
+                classSelect.innerHTML += `<option value="${tutorData.className}">${tutorData.className}</option>`;
+            });
+        } catch (error) {
+            console.error('Erreur chargement classes titulaires:', error);
+        }
+    }
+
+    // Regrouper les cotes pour la proclamation
+    document.getElementById('regroup-grades-btn').addEventListener('click', async () => {
+        const className = document.getElementById('proclamation-class').value;
+        const period = document.getElementById('proclamation-period').value;
+        
+        if (!className) {
+            showAlert('Veuillez sélectionner une classe', 'error');
+            return;
+        }
+        
+        try {
+            // Récupérer tous les élèves de la classe
+            const studentsQuery = query(collection(db, 'students'), where('class', '==', className));
+            const studentsSnap = await getDocs(studentsQuery);
+            
+            if (studentsSnap.empty) {
+                showAlert('Aucun élève trouvé dans cette classe', 'error');
+                return;
+            }
+            
+            // Récupérer toutes les notes publiées pour cette classe
+            const publishedGradesQuery = query(
+                collection(db, 'published_grades'),
+                where('className', '==', className)
+            );
+            
+            const publishedGradesSnap = await getDocs(publishedGradesQuery);
+            
+            if (publishedGradesSnap.empty) {
+                showAlert('Aucune note publiée pour cette classe', 'error');
+                return;
+            }
+            
+            // Organiser les données par matière
+            const subjectsData = {};
+            publishedGradesSnap.forEach(doc => {
+                const gradeData = doc.data();
+                const subject = gradeData.subject;
+                
+                if (!subjectsData[subject]) {
+                    subjectsData[subject] = [];
+                }
+                
+                subjectsData[subject].push(gradeData);
+            });
+            
+            // Créer le tableau de proclamation
+            const subjects = Object.keys(subjectsData);
+            const container = document.getElementById('proclamation-table-container');
+            
+            let html = `
+                <table class="proclamation-table">
+                    <thead>
+                        <tr>
+                            <th rowspan="2">Matricule</th>
+                            <th rowspan="2">Nom Complet</th>
+            `;
+            
+            // En-têtes des matières avec sous-colonnes CM et CO
+            subjects.forEach(subject => {
+                html += `<th colspan="2">${subject}</th>`;
+            });
+            
+            html += `
+                            <th rowspan="2">Total CM</th>
+                            <th rowspan="2">Total CO</th>
+                            <th rowspan="2">Pourcentage</th>
+                        </tr>
+                        <tr>
+            `;
+            
+            // Sous-en-têtes CM et CO pour chaque matière
+            subjects.forEach(() => {
+                html += `
+                    <th class="sub-header">CM</th>
+                    <th class="sub-header">CO</th>
+                `;
+            });
+            
+            html += '</tr></thead><tbody>';
+            
+            // Remplir les données des élèves
+            studentsSnap.forEach(studentDoc => {
+                const student = studentDoc.data();
+                let totalMaxPoints = 0;
+                let totalPoints = 0;
+                
+                html += `
+                    <tr>
+                        <td>${student.matricule}</td>
+                        <td>${student.fullName}</td>
+                `;
+                
+                // Pour chaque matière, afficher CM et CO
+                subjects.forEach(subject => {
+                    const subjectGrades = subjectsData[subject];
+                    let studentMaxPoints = 0;
+                    let studentPoints = 0;
+                    
+                    // Trouver les notes de cet élève dans cette matière
+                    subjectGrades.forEach(gradeData => {
+                        const studentGrade = gradeData.grades.find(g => g.studentMatricule === student.matricule);
+                        if (studentGrade) {
+                            studentMaxPoints += gradeData.maxPoints;
+                            studentPoints += studentGrade.grade;
+                        }
+                    });
+                    
+                    totalMaxPoints += studentMaxPoints;
+                    totalPoints += studentPoints;
+                    
+                    html += `
+                        <td>${studentMaxPoints}</td>
+                        <td>${studentPoints.toFixed(2)}</td>
+                    `;
+                });
+                
+                // Calculer le pourcentage
+                const percentage = totalMaxPoints > 0 ? (totalPoints / totalMaxPoints) * 100 : 0;
+                const percentageClass = percentage >= 50 ? 'grade-pass' : 'grade-fail';
+                
+                html += `
+                    <td>${totalMaxPoints}</td>
+                    <td>${totalPoints.toFixed(2)}</td>
+                    <td class="${percentageClass}">${percentage.toFixed(2)}%</td>
+                `;
+                
+                html += '</tr>';
+            });
+            
+            html += '</tbody></table>';
+            container.innerHTML = html;
+            
+            // Stocker les données pour le téléchargement
+            window.proclamationData = {
+                className: className,
+                period: period,
+                subjects: subjects,
+                students: studentsSnap.docs.map(doc => doc.data()),
+                subjectsData: subjectsData
+            };
+            
+        } catch (error) {
+            console.error('Erreur regroupement cotes:', error);
+            showAlert('Erreur lors du regroupement des cotes', 'error');
+        }
+    });
+
+    // Télécharger le tableau de proclamation
+    document.getElementById('download-proclamation-btn').addEventListener('click', () => {
+        if (!window.proclamationData) {
+            showAlert('Veuillez d\'abord regrouper les cotes', 'error');
+            return;
+        }
+        
+        try {
+            const { className, period, subjects, students, subjectsData } = window.proclamationData;
+            
+            // Créer un workbook Excel
+            const wb = XLSX.utils.book_new();
+            
+            // Préparer les données pour Excel
+            const excelData = [];
+            
+            // En-têtes
+            const headers = ['Matricule', 'Nom Complet'];
+            subjects.forEach(subject => {
+                headers.push(`${subject} CM`, `${subject} CO`);
+            });
+            headers.push('Total CM', 'Total CO', 'Pourcentage');
+            excelData.push(headers);
+            
+            // Données des élèves
+            students.forEach(student => {
+                const row = [student.matricule, student.fullName];
+                let totalMaxPoints = 0;
+                let totalPoints = 0;
+                
+                subjects.forEach(subject => {
+                    const subjectGrades = subjectsData[subject];
+                    let studentMaxPoints = 0;
+                    let studentPoints = 0;
+                    
+                    subjectGrades.forEach(gradeData => {
+                        const studentGrade = gradeData.grades.find(g => g.studentMatricule === student.matricule);
+                        if (studentGrade) {
+                            studentMaxPoints += gradeData.maxPoints;
+                            studentPoints += studentGrade.grade;
+                        }
+                    });
+                    
+                    totalMaxPoints += studentMaxPoints;
+                    totalPoints += studentPoints;
+                    
+                    row.push(studentMaxPoints, studentPoints.toFixed(2));
+                });
+                
+                const percentage = totalMaxPoints > 0 ? (totalPoints / totalMaxPoints) * 100 : 0;
+                row.push(totalMaxPoints, totalPoints.toFixed(2), `${percentage.toFixed(2)}%`);
+                
+                excelData.push(row);
+            });
+            
+            // Créer la feuille Excel
+            const ws = XLSX.utils.aoa_to_sheet(excelData);
+            XLSX.utils.book_append_sheet(wb, ws, 'Proclamation');
+            
+            // Télécharger le fichier
+            const fileName = `Proclamation_${className}_${period}_${new Date().toISOString().split('T')[0]}.xlsx`;
+            XLSX.writeFile(wb, fileName);
+            
+            showAlert('Fichier téléchargé avec succès', 'success');
+            
+        } catch (error) {
+            console.error('Erreur téléchargement proclamation:', error);
+            showAlert('Erreur lors du téléchargement du fichier', 'error');
+        }
+    });
+
+    // ==================== FONCTIONS GLOBALES ====================
+
+    // Fonction pour publier une note spécifique
+    window.publishGrade = async (gradeId) => {
+        try {
+            const gradeDoc = await getDoc(doc(db, 'grades', gradeId));
+            const gradeData = gradeDoc.data();
+            
+            await updateDoc(doc(db, 'grades', gradeId), { 
+                published: true, 
+                publishedAt: new Date() 
+            });
+            
+            // Créer une entrée dans published_grades pour les titulaires
+            const publishedGradeData = {
+                teacherId: currentTeacher.id,
+                teacherName: currentTeacher.fullName,
+                className: gradeData.className,
+                subject: gradeData.subject,
+                gradeType: gradeData.gradeType,
+                description: gradeData.description,
+                maxPoints: gradeData.maxPoints,
+                evaluationDate: gradeData.evaluationDate,
+                grades: gradeData.grades,
+                publishedAt: new Date(),
+                createdAt: new Date()
+            };
+            
+            await addDoc(collection(db, 'published_grades'), publishedGradeData);
+            
+            showAlert('Note publiée avec succès', 'success');
+            loadExistingGrades();
+            
+            // Recharger les notes publiées pour les titulaires
+            if (isClassTutor) {
+                loadPublishedGradesForTutors();
+            }
+        } catch (error) {
+            console.error('Erreur publication note:', error);
+            showAlert('Erreur lors de la publication de la note', 'error');
+        }
+    };
+
+    // Fonction pour voir les détails d'une note
+    window.viewGradeDetails = async (gradeId) => {
+        const modal = document.getElementById('class-details-modal');
+        const content = document.getElementById('class-details-content');
+        
+        content.innerHTML = '<p>Chargement...</p>';
+        modal.classList.remove('hidden');
+        
+        try {
+            const gradeDoc = await getDoc(doc(db, 'grades', gradeId));
+            const gradeData = gradeDoc.data();
+            const evaluationDate = gradeData.evaluationDate.toDate().toLocaleDateString('fr-FR');
+            
+            let html = `
+                <h4>Détails de l'évaluation</h4>
+                <p><strong>Classe:</strong> ${gradeData.className}</p>
+                <p><strong>Matière:</strong> ${gradeData.subject}</p>
+                <p><strong>Type:</strong> ${gradeData.gradeType}</p>
+                <p><strong>Description:</strong> ${gradeData.description}</p>
+                <p><strong>Date:</strong> ${evaluationDate}</p>
+                <p><strong>Point maximum:</strong> ${gradeData.maxPoints}</p>
+                
+                <div class="table-container" style="margin-top: 1rem;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Élève</th>
+                                <th>Note</th>
+                                <th>Remarques</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            gradeData.grades.forEach(grade => {
+                const percentage = (grade.grade / gradeData.maxPoints) * 100;
+                const gradeClass = percentage >= 50 ? 'grade-green' : 'grade-red';
+                
+                html += `
+                    <tr>
+                        <td>${grade.studentName}</td>
+                        <td class="${gradeClass}">${grade.grade}/${gradeData.maxPoints}</td>
+                        <td>${grade.remark || '-'}</td>
+                    </tr>
+                `;
+            });
+            
+            html += '</tbody></table></div>';
+            content.innerHTML = html;
+            
+        } catch (error) {
+            console.error('Erreur chargement détails note:', error);
+            content.innerHTML = '<p>Erreur de chargement des détails.</p>';
+        }
+    };
+
+    // Fonction pour voir les détails d'une note publiée
+    window.viewPublishedGradeDetails = async (gradeId) => {
+        const modal = document.getElementById('class-details-modal');
+        const content = document.getElementById('class-details-content');
+        
+        content.innerHTML = '<p>Chargement...</p>';
+        modal.classList.remove('hidden');
+        
+        try {
+            const gradeDoc = await getDoc(doc(db, 'published_grades', gradeId));
+            const gradeData = gradeDoc.data();
+            const evaluationDate = gradeData.evaluationDate.toDate().toLocaleDateString('fr-FR');
+            
+            let html = `
+                <h4>Détails de l'évaluation publiée</h4>
+                <p><strong>Classe:</strong> ${gradeData.className}</p>
+                <p><strong>Matière:</strong> ${gradeData.subject}</p>
+                <p><strong>Type:</strong> ${gradeData.gradeType}</p>
+                <p><strong>Description:</strong> ${gradeData.description}</p>
+                <p><strong>Date:</strong> ${evaluationDate}</p>
+                <p><strong>Point maximum:</strong> ${gradeData.maxPoints}</p>
+                <p><strong>Enseignant:</strong> ${gradeData.teacherName}</p>
+                
+                <div class="table-container" style="margin-top: 1rem;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Élève</th>
+                                <th>Note</th>
+                                <th>Remarques</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            gradeData.grades.forEach(grade => {
+                const percentage = (grade.grade / gradeData.maxPoints) * 100;
+                const gradeClass = percentage >= 50 ? 'grade-green' : 'grade-red';
+                
+                html += `
+                    <tr>
+                        <td>${grade.studentName}</td>
+                        <td class="${gradeClass}">${grade.grade}/${gradeData.maxPoints}</td>
+                        <td>${grade.remark || '-'}</td>
+                    </tr>
+                `;
+            });
+            
+            html += '</tbody></table></div>';
+            content.innerHTML = html;
+            
+        } catch (error) {
+            console.error('Erreur chargement détails note publiée:', error);
+            content.innerHTML = '<p>Erreur de chargement des détails.</p>';
+        }
+    };
+
+    // Fonction pour modifier une note publiée
+    window.editPublishedGrade = async (gradeId) => {
+        const modal = document.getElementById('edit-grade-modal');
+        const content = document.getElementById('edit-grade-content');
+        
+        content.innerHTML = '<p>Chargement...</p>';
+        modal.classList.remove('hidden');
+        
+        try {
+            const gradeDoc = await getDoc(doc(db, 'published_grades', gradeId));
+            const gradeData = gradeDoc.data();
+            
+            let html = `
+                <h4>Modifier les notes - ${gradeData.subject}</h4>
+                <p><strong>Classe:</strong> ${gradeData.className}</p>
+                <p><strong>Type:</strong> ${gradeData.gradeType}</p>
+                <p><strong>Point maximum:</strong> ${gradeData.maxPoints}</p>
+                
+                <div class="table-container" style="margin-top: 1rem;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Élève</th>
+                                <th>Note actuelle</th>
+                                <th>Nouvelle note</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            gradeData.grades.forEach((grade, index) => {
+                html += `
+                    <tr>
+                        <td>${grade.studentName}</td>
+                        <td>${grade.grade}/${gradeData.maxPoints}</td>
+                        <td>
+                            <input type="number" 
+                                   class="form-control" 
+                                   id="edit-grade-${index}" 
+                                   value="${grade.grade}" 
+                                   min="0" 
+                                   max="${gradeData.maxPoints}" 
+                                   step="0.5">
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            html += `
+                    </tbody>
+                    </table>
+                </div>
+                <div style="margin-top: 1.5rem;">
+                    <button class="btn btn-primary" onclick="saveEditedGrade('${gradeId}')">Enregistrer les modifications</button>
+                </div>
+            `;
+            
+            content.innerHTML = html;
+            
+        } catch (error) {
+            console.error('Erreur chargement modification note:', error);
+            content.innerHTML = '<p>Erreur de chargement des données.</p>';
+        }
+    };
+
+    // Fonction pour sauvegarder les modifications d'une note publiée
+    window.saveEditedGrade = async (gradeId) => {
+        try {
+            const gradeDoc = await getDoc(doc(db, 'published_grades', gradeId));
+            const gradeData = gradeDoc.data();
+            
+            // Récupérer les nouvelles notes
+            const updatedGrades = [...gradeData.grades];
+            let hasChanges = false;
+            
+            updatedGrades.forEach((grade, index) => {
+                const newGradeInput = document.getElementById(`edit-grade-${index}`);
+                if (newGradeInput && parseFloat(newGradeInput.value) !== grade.grade) {
+                    grade.grade = parseFloat(newGradeInput.value);
+                    hasChanges = true;
+                }
+            });
+            
+            if (!hasChanges) {
+                showAlert('Aucune modification détectée', 'info');
+                return;
+            }
+            
+            // Mettre à jour la note publiée
+            await updateDoc(doc(db, 'published_grades', gradeId), {
+                grades: updatedGrades,
+                updatedAt: new Date()
+            });
+            
+            showAlert('Notes modifiées avec succès', 'success');
+            document.getElementById('edit-grade-modal').classList.add('hidden');
+            
+            // Recharger les données
+            loadPublishedGradesForTutors();
+            
+        } catch (error) {
+            console.error('Erreur sauvegarde modification note:', error);
+            showAlert('Erreur lors de la modification des notes', 'error');
+        }
+    };
+
+    // Fonction pour voir les détails d'une présence
+    window.viewAttendanceDetails = async (attendanceId) => {
+        const modal = document.getElementById('class-details-modal');
+        const content = document.getElementById('class-details-content');
+        
+        content.innerHTML = '<p>Chargement...</p>';
+        modal.classList.remove('hidden');
+        
+        try {
+            const attendanceDoc = await getDoc(doc(db, 'attendance', attendanceId));
+            const attendanceData = attendanceDoc.data();
+            
+            let html = `
+                <h4>Détails des présences</h4>
+                <p><strong>Classe:</strong> ${attendanceData.className}</p>
+                <p><strong>Date:</strong> ${attendanceData.date}</p>
+                
+                <div class="table-container" style="margin-top: 1rem;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Élève</th>
+                                <th>Statut</th>
+                                <th>Remarques</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            Object.values(attendanceData.attendance || {}).forEach(record => {
+                let statusClass = '';
+                let statusText = '';
+                
+                if (record.status === 'present') {
+                    statusClass = 'present';
+                    statusText = 'Présent';
+                } else if (record.status === 'absent') {
+                    statusClass = 'absent';
+                    statusText = 'Absent';
+                } else if (record.status === 'late') {
+                    statusClass = 'late';
+                    statusText = 'En retard';
+                }
+                
+                html += `
+                    <tr>
+                        <td>${record.studentName}</td>
+                        <td><span class="attendance-status ${statusClass}">${statusText}</span></td>
+                        <td>${record.remark || '-'}</td>
+                    </tr>
+                `;
+            });
+            
+            html += '</tbody></table></div>';
+            content.innerHTML = html;
+            
+        } catch (error) {
+            console.error('Erreur chargement détails présence:', error);
+            content.innerHTML = '<p>Erreur de chargement des détails.</p>';
+        }
+    };
+
+    // Fonction pour voir les détails d'une classe
+    window.viewClassDetails = async (className) => {
+        const modal = document.getElementById('class-details-modal');
+        const content = document.getElementById('class-details-content');
+        
+        content.innerHTML = '<p>Chargement...</p>';
+        modal.classList.remove('hidden');
+        
+        try {
+            const studentsQuery = query(collection(db, 'students'), where('class', '==', className));
+            const studentsSnap = await getDocs(studentsQuery);
+            
+            let html = `
+                <h4>Classe: ${className}</h4>
+                <p><strong>Nombre d'élèves:</strong> ${studentsSnap.size}</p>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Photo</th>
+                                <th>Matricule</th>
+                                <th>Nom</th>
+                                <th>Option</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            studentsSnap.forEach(doc => {
+                const student = doc.data();
+                const photoHTML = student.photoURL 
+                    ? `<img src="${student.photoURL}" class="student-photo">`
+                    : '<div class="photo-placeholder"><i class="fas fa-user"></i></div>';
+                
+                html += `
+                    <tr>
+                        <td>${photoHTML}</td>
+                        <td>${student.matricule}</td>
+                        <td>${student.fullName}</td>
+                        <td>${getOptionName(student.option)}</td>
+                    </tr>
+                `;
+            });
+            
+            html += '</tbody></table></div>';
+            content.innerHTML = html;
+        } catch (error) {
+            content.innerHTML = '<p>Erreur de chargement des détails</p>';
+        }
+    };
+
+    // Gestion du changement de mot de passe
+    document.getElementById('change-password-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const currentPassword = document.getElementById('current-password').value;
+        const newPassword = document.getElementById('new-password').value;
+        const confirmNewPassword = document.getElementById('confirm-new-password').value;
+        
+        if (newPassword !== confirmNewPassword) {
+            showAlert('Les nouveaux mots de passe ne correspondent pas', 'error');
+            return;
+        }
+        
+        if (newPassword.length < 6) {
+            showAlert('Le nouveau mot de passe doit contenir au moins 6 caractères', 'error');
+            return;
+        }
+        
+        try {
+            const user = auth.currentUser;
+            await updatePassword(user, newPassword);
+            showAlert('Mot de passe changé avec succès', 'success');
+            document.getElementById('change-password-form').reset();
+        } catch (error) {
+            showAlert('Erreur lors du changement de mot de passe: ' + error.message, 'error');
+        }
+    });
+
+    // Charger les notes existantes
+    async function loadExistingGrades() {
+        const container = document.getElementById('existing-grades-container');
+        
+        try {
+            const gradesQuery = query(
+                collection(db, 'grades'),
+                where('teacherId', '==', currentTeacher.id),
+                orderBy('createdAt', 'desc')
+            );
+            
+            const gradesSnap = await getDocs(gradesQuery);
+            
+            if (gradesSnap.empty) {
+                container.innerHTML = '<p>Aucune note enregistrée.</p>';
+                return;
+            }
+            
+            let html = '<div class="table-container"><table><thead><tr><th>Date</th><th>Classe</th><th>Matière</th><th>Type</th><th>Description</th><th>Statut</th><th>Actions</th></tr></thead><tbody>';
+            
+            gradesSnap.forEach(doc => {
+                const gradeData = doc.data();
+                const evaluationDate = gradeData.evaluationDate.toDate().toLocaleDateString('fr-FR');
+                const status = gradeData.published ? 
+                    '<span class="grade-badge" style="background: #e8f5e8; color: #2e7d32;">Publié</span>' : 
+                    '<span class="grade-badge" style="background: #fff3e0; color: #ef6c00;">Brouillon</span>';
+                
+                html += `
+                    <tr>
+                        <td>${evaluationDate}</td>
+                        <td>${gradeData.className}</td>
+                        <td>${gradeData.subject}</td>
+                        <td>${gradeData.gradeType}</td>
+                        <td>${gradeData.description}</td>
+                        <td>${status}</td>
+                        <td>
+                            <button class="btn btn-primary btn-sm" onclick="viewGradeDetails('${doc.id}')">Voir</button>
+                            ${!gradeData.published ? `<button class="btn btn-success btn-sm" onclick="publishGrade('${doc.id}')">Publier</button>` : ''}
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            html += '</tbody></table></div>';
+            container.innerHTML = html;
+            
+        } catch (error) {
+            console.error('Erreur chargement notes existantes:', error);
+            container.innerHTML = '<p>Erreur de chargement des notes.</p>';
+        }
+    }
+
+    // Charger les notes publiées pour les titulaires
+    async function loadPublishedGradesForTutors() {
+        const container = document.getElementById('published-grades-container');
+        const section = document.getElementById('published-grades-section');
+        
+        if (!isClassTutor) {
+            section.style.display = 'none';
+            return;
+        }
+        
+        section.style.display = 'block';
+        
+        try {
+            // Récupérer les classes dont l'enseignant est titulaire
+            const tutorQuery = query(collection(db, 'class_tutors'), where('teacherId', '==', currentTeacher.id));
+            const tutorSnap = await getDocs(tutorQuery);
+            
+            if (tutorSnap.empty) {
+                container.innerHTML = '<p>Vous n\'êtes pas titulaire d\'une classe.</p>';
+                return;
+            }
+            
+            const tutorClasses = tutorSnap.docs.map(doc => doc.data().className);
+            
+            // Récupérer les notes publiées pour ces classes
+            const publishedGradesQuery = query(
+                collection(db, 'published_grades'),
+                where('className', 'in', tutorClasses)
+            );
+            
+            const publishedGradesSnap = await getDocs(publishedGradesQuery);
+            
+            if (publishedGradesSnap.empty) {
+                container.innerHTML = '<p>Aucune note publiée pour vos classes.</p>';
+                return;
+            }
+            
+            let html = '<div class="table-container"><table><thead><tr><th>Date</th><th>Classe</th><th>Matière</th><th>Type</th><th>Description</th><th>Enseignant</th><th>Actions</th></tr></thead><tbody>';
+            
+            publishedGradesSnap.forEach(doc => {
+                const gradeData = doc.data();
+                const evaluationDate = gradeData.evaluationDate.toDate().toLocaleDateString('fr-FR');
+                
+                html += `
+                    <tr>
+                        <td>${evaluationDate}</td>
+                        <td>${gradeData.className}</td>
+                        <td>${gradeData.subject}</td>
+                        <td>${gradeData.gradeType}</td>
+                        <td>${gradeData.description}</td>
+                        <td>${gradeData.teacherName}</td>
+                        <td>
+                            <button class="btn btn-primary btn-sm" onclick="viewPublishedGradeDetails('${doc.id}')">Voir</button>
+                            <button class="btn btn-warning btn-sm" onclick="editPublishedGrade('${doc.id}')">Modifier</button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            html += '</tbody></table></div>';
+            container.innerHTML = html;
+            
+        } catch (error) {
+            console.error('Erreur chargement notes publiées:', error);
+            container.innerHTML = '<p>Erreur de chargement des notes publiées.</p>';
+        }
+    }
+
+    // Fonctions d'export (placeholder)
+    document.getElementById('export-students-btn').addEventListener('click', () => {
+        showAlert('Fonctionnalité d\'export en développement', 'info');
+    });
+
+    document.getElementById('export-excel-btn').addEventListener('click', () => {
+        showAlert('Fonctionnalité d\'export Excel en développement', 'info');
+    });
+
+    // ==================== FONCTIONS GLOBALES SUPPLEMENTAIRES ====================
+
+    // Voir les soumissions d'un devoir
+    window.viewSubmissions = async (homeworkId) => {
+        const modal = document.getElementById('submissions-modal');
+        const content = document.getElementById('submissions-content');
+        
+        content.innerHTML = '<p>Chargement des soumissions...</p>';
+        modal.classList.remove('hidden');
+        
+        try {
+            const homeworkDoc = await getDoc(doc(db, 'homework', homeworkId));
+            const homework = homeworkDoc.data();
+            const submissions = homework.submissions || [];
+            
+            let html = `
+                <h4>${homework.title}</h4>
+                <p><strong>Classe:</strong> ${homework.className}</p>
+                <p><strong>Nombre de soumissions:</strong> ${submissions.length}</p>
+                <div class="table-container" style="margin-top: 1rem;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Élève</th>
+                                <th>Date de soumission</th>
+                                <th>Fichier</th>
+                                <th>Note</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            if (submissions.length === 0) {
+                html += '<tr><td colspan="5" style="text-align: center;">Aucune soumission pour le moment</td></tr>';
+            } else {
+                submissions.forEach((submission, index) => {
+                    const submissionDate = submission.submittedAt.toDate().toLocaleDateString('fr-FR');
+                    const grade = submission.grade ? `${submission.grade}/${submission.maxPoints || 20}` : 'Non noté';
+                    
+                    html += `
+                        <tr>
+                            <td>${submission.studentName}</td>
+                            <td>${submissionDate}</td>
+                            <td>
+                                ${submission.fileURL ? 
+                                    `<a href="${submission.fileURL}" target="_blank" class="btn btn-primary btn-sm"><i class="fas fa-file-download"></i> Télécharger</a>` : 
+                                    'Aucun fichier'}
+                            </td>
+                            <td>${grade}</td>
+                            <td>
+                                <button class="btn btn-primary btn-sm" onclick="gradeSubmission('${homeworkId}', ${index})">
+                                    ${submission.grade ? 'Modifier' : 'Noter'}
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+            }
+            
+            html += '</tbody></table></div>';
+            content.innerHTML = html;
+            
+        } catch (error) {
+            console.error('Erreur chargement soumissions:', error);
+            content.innerHTML = '<p>Erreur de chargement des soumissions.</p>';
+        }
+    };
+
+    // Noter une soumission
+    window.gradeSubmission = async (homeworkId, submissionIndex) => {
+        const modal = document.getElementById('grade-submission-modal');
+        const content = document.getElementById('grade-submission-content');
+        
+        content.innerHTML = '<p>Chargement...</p>';
+        modal.classList.remove('hidden');
+        
+        try {
+            const homeworkDoc = await getDoc(doc(db, 'homework', homeworkId));
+            const homework = homeworkDoc.data();
+            const submission = homework.submissions[submissionIndex];
+            
+            let html = `
+                <h4>Noter la soumission de ${submission.studentName}</h4>
+                <p><strong>Devoir:</strong> ${homework.title}</p>
+                <p><strong>Date de soumission:</strong> ${submission.submittedAt.toDate().toLocaleDateString('fr-FR')}</p>
+                ${submission.fileURL ? `<p><a href="${submission.fileURL}" target="_blank" class="btn btn-primary"><i class="fas fa-file-download"></i> Télécharger la soumission</a></p>` : ''}
+                ${submission.textAnswer ? `<p><strong>Réponse textuelle:</strong><br>${submission.textAnswer}</p>` : ''}
+                
+                <div class="form-group">
+                    <label>Note (sur ${submission.maxPoints || 20})</label>
+                    <input type="number" id="submission-grade" class="form-control" min="0" max="${submission.maxPoints || 20}" step="0.5" value="${submission.grade || ''}">
+                </div>
+                <div class="form-group">
+                    <label>Commentaires</label>
+                    <textarea id="submission-comments" class="form-control" rows="3">${submission.comments || ''}</textarea>
+                </div>
+                <button class="btn btn-success" onclick="saveGrade('${homeworkId}', ${submissionIndex})">Enregistrer la note</button>
+            `;
+            
+            content.innerHTML = html;
+            
+        } catch (error) {
+            console.error('Erreur chargement soumission:', error);
+            content.innerHTML = '<p>Erreur de chargement de la soumission.</p>';
+        }
+    };
+
+    // Enregistrer la note d'une soumission
+    window.saveGrade = async (homeworkId, submissionIndex) => {
+        try {
+            const grade = parseFloat(document.getElementById('submission-grade').value);
+            const comments = document.getElementById('submission-comments').value;
+            
+            if (isNaN(grade)) {
+                showAlert('Veuillez entrer une note valide', 'error');
+                return;
+            }
+            
+            const homeworkDoc = await getDoc(doc(db, 'homework', homeworkId));
+            const homework = homeworkDoc.data();
+            const submissions = [...homework.submissions];
+            
+            submissions[submissionIndex] = {
+                ...submissions[submissionIndex],
+                grade: grade,
+                comments: comments,
+                gradedAt: new Date()
+            };
+            
+            await updateDoc(doc(db, 'homework', homeworkId), {
+                submissions: submissions
+            });
+            
+            showAlert('Note enregistrée avec succès', 'success');
+            document.getElementById('grade-submission-modal').classList.add('hidden');
+            viewSubmissions(homeworkId);
+            
+        } catch (error) {
+            console.error('Erreur enregistrement note:', error);
+            showAlert('Erreur lors de l\'enregistrement de la note', 'error');
+        }
+    };
+
+    // Supprimer un devoir
+    window.deleteHomework = async (homeworkId) => {
+        if (!confirm('Êtes-vous sûr de vouloir supprimer ce devoir ?')) return;
+        
+        try {
+            await deleteDoc(doc(db, 'homework', homeworkId));
+            showAlert('Devoir supprimé avec succès', 'success');
+            loadHomeworkList();
+        } catch (error) {
+            console.error('Erreur suppression devoir:', error);
+            showAlert('Erreur lors de la suppression du devoir', 'error');
+        }
+    };
+
+    // ==================== IMPORT/EXPORT EXCEL ====================
+
+    // Exporter vers Excel
+    document.getElementById('export-excel-btn').addEventListener('click', async () => {
+        const className = document.getElementById('export-class-select').value;
+        const subject = document.getElementById('export-subject').value;
+        const gradeType = document.getElementById('export-grade-type').value;
+        const maxPoints = document.getElementById('max-points').value;
+        const description = document.getElementById('evaluation-description').value;
+        
+        if (!className || !subject || !gradeType) {
+            showAlert('Veuillez sélectionner une classe, une matière et un type d\'évaluation', 'error');
+            return;
+        }
+        
+        try {
+            const studentsQuery = query(collection(db, 'students'), where('class', '==', className));
+            const studentsSnap = await getDocs(studentsQuery);
+            
+            // Préparer les données pour Excel
+            const excelData = [
+                ['Matricule', 'Nom de l\'élève', 'Note', 'Remarques'],
+                ['', '', `(sur ${maxPoints})`, '']
+            ];
+            
+            studentsSnap.forEach(doc => {
+                const student = doc.data();
+                excelData.push([
+                    student.matricule,
+                    student.fullName,
+                    '',
+                    ''
+                ]);
+            });
+            
+            // Créer un workbook Excel
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(excelData);
+            
+            // Ajouter des métadonnées
+            if (description) {
+                XLSX.utils.sheet_add_aoa(ws, [[`Évaluation: ${description}`]], { origin: -1 });
+            }
+            XLSX.utils.sheet_add_aoa(ws, [[`Classe: ${className}`]], { origin: -1 });
+            XLSX.utils.sheet_add_aoa(ws, [[`Matière: ${subject}`]], { origin: -1 });
+            XLSX.utils.sheet_add_aoa(ws, [[`Type: ${gradeType}`]], { origin: -1 });
+            XLSX.utils.sheet_add_aoa(ws, [[`Date d'export: ${new Date().toLocaleDateString('fr-FR')}`]], { origin: -1 });
+            
+            XLSX.utils.book_append_sheet(wb, ws, 'Notes');
+            
+            // Télécharger le fichier
+            const fileName = `Notes_${className}_${subject}_${new Date().toISOString().split('T')[0]}.xlsx`;
+            XLSX.writeFile(wb, fileName);
+            
+            showAlert('Fichier Excel exporté avec succès', 'success');
+            
+        } catch (error) {
+            console.error('Erreur export Excel:', error);
+            showAlert('Erreur lors de l\'export Excel', 'error');
+        }
+    });
+
+    // Importer depuis Excel
+    document.getElementById('import-grades-btn').addEventListener('click', async () => {
+        const fileInput = document.getElementById('import-excel-file');
+        const evaluationDate = document.getElementById('evaluation-date').value;
+        
+        if (!fileInput.files[0]) {
+            showAlert('Veuillez sélectionner un fichier Excel', 'error');
+            return;
+        }
+        
+        if (!evaluationDate) {
+            showAlert('Veuillez sélectionner une date d\'évaluation', 'error');
+            return;
+        }
+        
+        try {
+            const file = fileInput.files[0];
+            const data = await file.arrayBuffer();
+            const workbook = XLSX.read(data);
+            const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+            const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+            
+            // Supprimer les lignes d'en-tête et de métadonnées
+            const gradesData = jsonData.slice(2).filter(row => row.length >= 3 && row[0] && row[1]);
+            
+            if (gradesData.length === 0) {
+                showAlert('Aucune donnée valide trouvée dans le fichier', 'error');
+                return;
+            }
+            
+            const grades = [];
+            let maxPoints = 20; // Valeur par défaut
+            
+            gradesData.forEach(row => {
+                if (row[2] !== '' && !isNaN(parseFloat(row[2]))) {
+                    grades.push({
+                        studentMatricule: row[0],
+                        studentName: row[1],
+                        grade: parseFloat(row[2]),
+                        remark: row[3] || '',
+                        maxPoints: maxPoints
+                    });
+                }
+            });
+            
+            if (grades.length === 0) {
+                showAlert('Aucune note valide trouvée dans le fichier', 'error');
+                return;
+            }
+            
+            // Déterminer la classe à partir du premier étudiant
+            const firstStudentQuery = query(collection(db, 'students'), where('matricule', '==', grades[0].studentMatricule));
+            const firstStudentSnap = await getDocs(firstStudentQuery);
+            
+            if (firstStudentSnap.empty) {
+                showAlert('Impossible de déterminer la classe', 'error');
+                return;
+            }
+            
+            const className = firstStudentSnap.docs[0].data().class;
+            
+            // Enregistrer les notes
+            const gradeData = {
+                teacherId: currentTeacher.id,
+                teacherName: currentTeacher.fullName,
+                className: className,
+                subject: document.getElementById('export-subject').value || 'Non spécifié',
+                gradeType: document.getElementById('export-grade-type').value || 'devoir',
+                description: document.getElementById('evaluation-description').value || 'Import Excel',
+                maxPoints: maxPoints,
+                evaluationDate: new Date(evaluationDate),
+                grades: grades,
+                published: false,
+                createdAt: new Date()
+            };
+            
+            await addDoc(collection(db, 'grades'), gradeData);
+            
+            showAlert(`${grades.length} notes importées avec succès`, 'success');
+            fileInput.value = '';
+            
+            // Recharger les notes existantes
+            loadExistingGrades();
+            
+        } catch (error) {
+            console.error('Erreur import Excel:', error);
+            showAlert('Erreur lors de l\'import des notes: ' + error.message, 'error');
+        }
+    });
+
+    // Partager les notes importées
+    document.getElementById('share-grades-btn').addEventListener('click', async () => {
+        showAlert('Fonctionnalité de partage en développement', 'info');
+    });
+// Gestionnaire PWA - Installation et mises à jour
+class PWAHandler {
+  constructor() {
+    this.deferredPrompt = null;
+    this.updateAvailable = false;
+    this.registration = null;
+    this.init();
+  }
+
+  async init() {
+    // Vérifier si le service worker est supporté
+    if ('serviceWorker' in navigator) {
+      try {
+        // Enregistrer le service worker
+        this.registration = await navigator.serviceWorker.register('sw.js');
+        console.log('✅ Service Worker enregistré avec succès');
+
+        // Écouter les mises à jour
+        this.setupUpdateListener();
+        
+        // Vérifier la version actuelle
+        await this.checkVersion();
+      } catch (error) {
+        console.error('❌ Erreur enregistrement Service Worker:', error);
+      }
+    }
+
+    // Gestion de l'installation
+    this.setupInstallPrompt();
+  }
+
+  setupInstallPrompt() {
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      this.deferredPrompt = e;
+      this.showInstallButton();
+    });
+
+    window.addEventListener('appinstalled', () => {
+      console.log('✅ PWA installée avec succès');
+      this.deferredPrompt = null;
+      this.hideInstallButton();
+      this.showAlert('✅ Application installée avec succès!', 'success');
+    });
+  }
+
+  setupUpdateListener() {
+    if (this.registration) {
+      this.registration.addEventListener('updatefound', () => {
+        const newWorker = this.registration.installing;
+        
+        newWorker.addEventListener('statechange', () => {
+          if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+            // Nouvelle version disponible
+            this.updateAvailable = true;
+            this.showUpdateNotification();
+          }
+        });
+      });
+    }
+
+    // Vérifier les mises à jour périodiquement
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      console.log('🔄 Contrôleur du Service Worker changé - rechargement');
+      window.location.reload();
+    });
+  }
+
+  showInstallButton() {
+    // Créer ou afficher le bouton d'installation
+    let installBtn = document.getElementById('pwa-install-btn');
+    
+    if (!installBtn) {
+      installBtn = document.createElement('button');
+      installBtn.id = 'pwa-install-btn';
+      installBtn.innerHTML = '<i class="fas fa-download"></i> Installer l\'app';
+      installBtn.className = 'btn btn-success';
+      installBtn.style.position = 'fixed';
+      installBtn.style.bottom = '20px';
+      installBtn.style.right = '20px';
+      installBtn.style.zIndex = '10000';
+      installBtn.onclick = () => this.installApp();
+      
+      document.body.appendChild(installBtn);
+    }
+    
+    installBtn.style.display = 'block';
+  }
+
+  hideInstallButton() {
+    const installBtn = document.getElementById('pwa-install-btn');
+    if (installBtn) {
+      installBtn.style.display = 'none';
+    }
+  }
+
+  async installApp() {
+    if (this.deferredPrompt) {
+      this.deferredPrompt.prompt();
+      const { outcome } = await this.deferredPrompt.userChoice;
+      
+      if (outcome === 'accepted') {
+        console.log('✅ Utilisateur a accepté l\'installation');
+      } else {
+        console.log('❌ Utilisateur a refusé l\'installation');
+      }
+      
+      this.deferredPrompt = null;
+      this.hideInstallButton();
+    }
+  }
+
+  showUpdateNotification() {
+    // Créer la notification de mise à jour
+    const updateNotification = document.createElement('div');
+    updateNotification.id = 'pwa-update-notification';
+    updateNotification.innerHTML = `
+      <div style="
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: var(--warning);
+        color: white;
+        padding: 15px 20px;
+        border-radius: 8px;
+        box-shadow: var(--shadow-lg);
+        z-index: 10000;
+        max-width: 300px;
+        animation: slideInRight 0.5s ease;
+      ">
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+          <i class="fas fa-sync-alt" style="font-size: 1.2rem;"></i>
+          <strong>Mise à jour disponible</strong>
+        </div>
+        <p style="margin: 0 0 10px 0; font-size: 0.9rem;">
+          Une nouvelle version de TheoVêt est disponible.
+        </p>
+        <div style="display: flex; gap: 10px;">
+          <button onclick="pwaHandler.updateApp()" class="btn btn-sm btn-success">
+            <i class="fas fa-download"></i> Télécharger
+          </button>
+          <button onclick="pwaHandler.hideUpdateNotification()" class="btn btn-sm btn-light">
+            Plus tard
+          </button>
+        </div>
+      </div>
+    `;
+    
+    document.body.appendChild(updateNotification);
+  }
+
+  hideUpdateNotification() {
+    const notification = document.getElementById('pwa-update-notification');
+    if (notification) {
+      notification.remove();
+    }
+  }
+
+  async updateApp() {
+    if (this.registration && this.registration.waiting) {
+      // Envoyer un message au service worker pour sauter l'attente
+      this.registration.waiting.postMessage({ type: 'SKIP_WAITING' });
+      
+      this.showAlert('🔄 Mise à jour en cours...', 'info');
+      this.hideUpdateNotification();
+      
+      // Recharger la page après un court délai
+      setTimeout(() => {
+        window.location.reload();
+      }, 1000);
+    }
+  }
+
+  async checkVersion() {
+    if (this.registration && this.registration.active) {
+      this.registration.active.postMessage({ type: 'GET_VERSION' });
+    }
+  }
+
+  showAlert(message, type = 'info') {
+    // Utiliser votre système d'alerte existant
+    if (typeof showAlert === 'function') {
+      showAlert(message, type);
+    } else {
+      console.log(`${type.toUpperCase()}: ${message}`);
+    }
+  }
+
+  // Vérifier la connexion
+  checkConnection() {
+    if (!navigator.onLine) {
+      this.showAlert('🌐 Mode hors ligne activé', 'warning');
+    }
+
+    window.addEventListener('online', () => {
+      this.showAlert('✅ Connexion rétablie', 'success');
+    });
+
+    window.addEventListener('offline', () => {
+      this.showAlert('⚠️ Mode hors ligne', 'warning');
+    });
+  }
+}
+
+// Initialiser le gestionnaire PWA
+let pwaHandler;
+
+document.addEventListener('DOMContentLoaded', () => {
+  pwaHandler = new PWAHandler();
+  pwaHandler.checkConnection();
+});
+
+
+</script>
+</body>
+</html>
